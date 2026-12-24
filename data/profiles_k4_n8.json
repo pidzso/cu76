@@ -1,0 +1,6 @@
+[
+  {"properties": ["JR", "PJR", "EJR", "PJR+"], "k": 4, "candidates": "a b c d e f",
+   "ballots": ["a", "a", "b", "b", "cd", "ce", "cf", "c"], "voter": 1, "X": "bc"},
+  {"properties": ["EJR+"], "k": 4, "candidates": "a b c d e f",
+   "ballots": ["ab", "ab", "ab", "c", "ac", "cd", "bf", "cef"], "voter": 7, "X": "ac"}
+]

@@ -1,0 +1,1241 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\GG}{\mathsf{G}}
+\newcommand{\LL}{\mathsf{L}}
+\newcommand{\FF}{\mathsf{F}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\MM}{\mathsf{M}}
+\newcommand{\KK}{\mathcal{K}}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\clall}{\textup{(all)}}
+\newcommand{\clsome}{\textup{(some)}}
+
+\title{Justified representation with support monotonicity\\ for small committees, few voters or few losing candidates}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A voting rule for approval ballots elects committees of $k$ among $m$ candidates and may return ties. Lackner and Skowron asked whether a proportional rule, even one with justified representation (JR) only, can satisfy support monotonicity without additional voters: if a voter adds a set $X$ of candidates to the ballot, then $X$ stays inside all winning committees if it was inside all, and inside some if it was inside some. We construct such rules in three ranges: for $k\le5$ and all $m$ and $n$, where $n$ is the number of voters; for $n\le2k+4$ and all $k$ and $m$; and for $m\le k+2$ and all $k$ and $n$. The remaining sizes are open, except $(k,n)=(6,19)$, which we also settle. We prove limits of the constructions: no rule in a natural class around one of them works for $k\ge27$. We also treat the weaker axiom of S\'anchez-Fern\'andez and Fisteus, in which $X$ is disjoint from the old ballot. A rule in which voters buy candidates satisfies it together with PJR+ for all sizes. For given $k$ and $m$, some ABC scoring rule has JR and satisfies this axiom for all $n$ if and only if $k\le3$ or $m=k+1$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} approval-based committee voting, justified representation, support monotonicity, proportional representation, multiwinner elections, transversal matroid.
+
+\noindent\textbf{MSC 2020:} 91B12 (primary); 91B14, 05D15 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+A group of $n$ voters elects a committee of $k$ members from a set $C$ of $m$ candidates. Every voter $i$ hands in a \emph{ballot} $A_i\subseteq C$, the set of candidates that $i$ approves. A \emph{rule} maps every profile of ballots to a non-empty set of $k$-element committees, the \emph{winners}; several winners are a tie. Two demands on such a rule are natural. A large group of voters who agree on a candidate should not be left without a representative, and a winner should not be harmed by additional approvals. The question of this paper is whether one rule can meet both demands in a strong form.
+
+The first demand is \emph{justified representation} (JR) of Aziz et al.\ \cite{ABCEFW}: if at least $n/k$ voters approve a common candidate, then every winner contains a candidate who is approved by at least one of them. The second demand is stated for sets of candidates. Let $E=(A_1,\dots,A_n)$ be a profile, $i$ a voter and $X\subseteq C$. We write $E_{i+X}$ for the profile in which the ballot of $i$ is $A_i\cup X$ and the other ballots are unchanged. Consider two clauses for a rule $f$.
+\begin{itemize}
+\item[\clall] If $X\subseteq W$ for all $W\in f(E)$, then $X\subseteq W$ for all $W\in f(E_{i+X})$.
+\item[\clsome] If $X\subseteq W$ for some $W\in f(E)$, then $X\subseteq W$ for some $W\in f(E_{i+X})$.
+\end{itemize}
+The rule satisfies the \emph{overlapping axiom} if both clauses hold for all $E$, $i$ and $X\subseteq C$. This is support monotonicity without additional voters in the sense of Lackner and Skowron \cite[Definition~3.3]{LS23}. The set $X$ may meet the old ballot; a voter can therefore join candidates whom the voter approved before with new ones. The rule satisfies the \emph{disjoint axiom} if both clauses hold whenever $X\ne\emptyset$, $|X|\le k$ and $X\cap A_i=\emptyset$. This is the older ``strong support monotonicity without population increase'' of S\'anchez-Fern\'andez and Fisteus \cite[Definition~3]{SFF}. The overlapping axiom implies the disjoint one. (Clause \clall{} is the first clause in \cite{LS23} and the second in \cite{SFF}.)
+
+Approval voting, which elects the $k$ candidates with the most approvals, and satisfaction approval voting satisfy both axioms, but they do not have JR. Lackner and Skowron ask in Question~13 of \cite{LS23} whether some rule that is proportional, even in the weak sense of JR, satisfies the overlapping axiom; they report that approval voting and satisfaction approval voting are the only rules known to satisfy it. S\'anchez-Fern\'andez and Fisteus \cite{SFF} left open whether the disjoint axiom is compatible with JR and with two stronger forms of it, proportional and extended justified representation (PJR and EJR, defined in Section~\ref{sec:disjoint}).
+
+We answer the first question positively in three ranges of the parameters $k$, $n$ and $m$, with three different rules, and we show how far each of these rules reaches. For the remaining sizes the question stays open. For the disjoint axiom we give a rule with PJR for all sizes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.155cm]
+\foreach \k in {1,...,5} \fill[gray!55] (\k-0.5,0.5) rectangle (\k+0.5,40.5);
+\foreach \k in {6,...,15} \fill[gray!25] (\k-0.5,0.5) rectangle (\k+0.5,2*\k+4.5);
+\fill[gray!25] (5.5,18.5) rectangle (6.5,19.5);
+\draw (0.5,0.5) rectangle (15.5,40.5);
+\draw (5.5,0.5)--(5.5,40.5);
+\foreach \k in {6,...,14} \draw (\k-0.5,2*\k+4.5)--(\k+0.5,2*\k+4.5)--(\k+0.5,2*\k+6.5);
+\draw (14.5,34.5)--(15.5,34.5);
+\draw (5.5,18.5) rectangle (6.5,19.5);
+\foreach \k in {1,...,15} \node[below,font=\scriptsize] at (\k,0.3) {\k};
+\foreach \n in {1,5,10,15,20,25,30,35,40} \node[left,font=\scriptsize] at (0.4,\n) {\n};
+\node[font=\small] at (8,-4) {committee size $k$};
+\node[font=\small,rotate=90] at (-1.2,20) {number of voters $n$};
+\node[font=\small] at (3,22) {Theorem~\ref{thm:C}};
+\node[font=\small] at (11,10) {Theorem~\ref{thm:A}};
+\node[font=\small,align=center] at (9.5,35) {open for $m\ge k+3$};
+\end{tikzpicture}
+\caption{The sizes $(k,n)$, $k\le15$ and $n\le40$, at which a rule with JR and the overlapping axiom exists for every number $m>k$ of candidates by the results of this paper (shaded). The single cell is $(6,19)$. In the white part Theorem~\ref{thm:B} settles $m\le k+2$, and the cases $m\ge k+3$ are open.}\label{fig:region}
+\end{figure}
+
+\paragraph{Group sizes.} JR concerns groups of at least $n/k$ voters, that is, of at least $\lceil n/k\rceil$ voters. Two of our rules make sense for any positive integer $q$ in place of $\lceil n/k\rceil$, which we call the \emph{group size}. A committee $W$ has \emph{JR for groups of $q$} if no $q$ voters approve a common candidate while none of them approves a member of $W$. For $q=\lceil n/k\rceil$ this is JR, and for $q<\lceil n/k\rceil$ it is stronger. We always assume $n<q(k+1)$; this holds for $q=\lceil n/k\rceil$. A candidate set $D$ is \emph{funded} by a set $U$ of voters if every $d\in D$ can be given $q$ voters of $U$ who approve $d$, with different candidates receiving disjoint groups. Since $n<q(k+1)$, a funded set has at most $k$ members.
+
+\paragraph{Few voters.} Let $V$ be a set of candidates. We call a non-empty set $P\subseteq C$ \emph{$V$-good} if $P$ is funded by voters $j$ with $A_j\cap V\subseteq P$. So the members of $P$ can be paid by disjoint groups of voters, and no voter used loses an approved member of $V$ when $V$ is replaced by $P$. The \emph{good-set rule} $\GG_q$ elects the $k$-element sets $V$ that contain every $V$-good set.
+
+\begin{mainthm}\label{thm:A}
+Let $k,q\ge1$, $m\ge k+1$ and $n<q(k+1)$.
+\begin{enumerate}
+\item[\textup{(a)}] The rule $\GG_q$ has non-empty outputs, is anonymous and neutral, has JR for groups of $q$, and satisfies clause \clsome{} for all $X\subseteq C$.
+\item[\textup{(b)}] If $q\le2$ or $n\le2k+3q-5$, then $\GG_q$ satisfies the overlapping axiom. More strongly, if $X$ is contained in every winner at $E$, then every winner at $E_{i+X}$ is a winner at $E$.
+\item[\textup{(c)}] If $m\ge k+2$, $q\ge3$ and $n>2k+3q-5$, then $\GG_q$ violates clause \clall{}, also for a set $X$ that is disjoint from the old ballot.
+\end{enumerate}
+In particular, for every $k$, every $n\le2k+4$ and every $m>k$ there is a rule with JR and the overlapping axiom. The same holds for $(k,n)=(6,19)$ and every $m>6$.
+\end{mainthm}
+
+To our knowledge this is the first positive answer for all $k$ when $k<n\le2k+4$. For $n\le k$ a positive answer is claimed with a proof in the repository \cite{Repo}.
+
+\paragraph{Few losing candidates.} A \emph{pair} $(S,D)$ consists of two disjoint sets of candidates with $|S|+|D|\ge k+1$ such that $D$ is funded by voters whose ballots miss $S$. A set $Y$ with $|Y|\le k$ is a \emph{lock} if every $T\subseteq C\setminus Y$ with $|T|=k+1-|Y|$ is the first member of a pair. The union of two locks turns out to be a lock, so there is a largest lock $\Lambda(E)$. The \emph{lock rule} $\LL_q$ elects all committees that have JR for groups of $q$ and contain $\Lambda(E)$.
+
+\begin{mainthm}\label{thm:B}
+\begin{enumerate}
+\item[\textup{(a)}] For all $k,q\ge1$, $m\ge k+1$ and $n<q(k+1)$ the rule $\LL_q$ has non-empty outputs, is anonymous and neutral, has JR for groups of $q$, and satisfies clause \clall{} for all $X\subseteq C$. The intersection of its winners at $E$ is exactly $\Lambda(E)$.
+\item[\textup{(b)}] For $m=k+1$ and for $m=k+2$, and for all $k$ and $n$, the rule $\LL_q$ with $q=\lceil n/k\rceil$ has JR and satisfies the overlapping axiom.
+\end{enumerate}
+\end{mainthm}
+
+The case $m=k+1$ of (b) also follows from two results that are claimed with proofs in \cite{Repo}. The case $m=k+2$ is new to our knowledge.
+
+\paragraph{Small committees.} Let $q=\lceil n/k\rceil$. For $S\subseteq C$ let $\out(S)$ be the set of the voters whose ballots miss $S$, and for a set $U$ of voters let $\nu(U)$ be the largest size of a set funded by $U$. A set $S$ is \emph{blocked} if $|S|+\nu(\out(S))\ge k+1$: if $S$ is inside a committee, then too few seats are left for a largest set that is funded by the voters who approve nothing in $S$. A set is \emph{free} if none of its subsets, itself included, is blocked. The \emph{free-set rule} $\FF$ elects all free committees. It has JR and satisfies clause \clall{} for all sizes (Theorem~\ref{thm:Fall}), and it satisfies clause \clsome{} for all $m$ and $n$ exactly if $k\le4$ (Theorem~\ref{thm:Fsome}). For $k=5$ more winners are needed. In Section~\ref{sec:persist} we define persistent committees by a finite search over changes of the profile. The \emph{persistence rule} $\PP$ elects the free and the persistent committees.
+
+\begin{mainthm}\label{thm:C}
+For every $k\le5$, every $m>k$ and every $n$ the rule $\PP$ has non-empty outputs, is anonymous and neutral, has JR and satisfies the overlapping axiom.
+\end{mainthm}
+
+To our knowledge this is the first rule with JR and support monotonicity without additional voters for all elections with $k\le5$. For $k=2$ a positive answer is claimed with a proof in \cite{Repo}. The question stays open for $k\ge6$, $m\ge k+3$ and $n\ge2k+5$ except for $(k,n)=(6,19)$; see Figure~\ref{fig:region}.
+
+\paragraph{Limits.} Let $I(E)$ be the intersection of all winners of $\FF$ at $E$. Two rules extend $\FF$: the rule $\FF^{*}$ that elects all committees containing an inclusion-maximal free set, and the rule $\FF^{+}$ that elects all committees that have JR and contain $I(E)$. We have $\FF(E)\subseteq\FF^{*}(E)\subseteq\FF^{+}(E)$, and every rule $f$ between $\FF$ and $\FF^{+}$, meaning $\FF(E)\subseteq f(E)\subseteq\FF^{+}(E)$ for all $E$, has JR and satisfies clause \clall{} (Theorem~\ref{thm:Fall}). The rule $\PP$ is of this kind.
+
+\begin{mainthm}\label{thm:D}
+\begin{enumerate}
+\item[\textup{(a)}] For every $k\ge5$ no rule between $\FF$ and $\FF^{*}$ satisfies clause \clsome{} of the overlapping axiom, and none satisfies clause \clsome{} of the disjoint axiom.
+\item[\textup{(b)}] For every $k\ge27$ no rule between $\FF$ and $\FF^{+}$ satisfies clause \clsome{} of the overlapping axiom, and none satisfies clause \clsome{} of the disjoint axiom. There is a counterexample with $m=k+19$ in which all additions are made by voters with empty ballots.
+\item[\textup{(c)}] Let $k\ge4$, $m\ge2k-1$, $q=\lceil n/k\rceil$ and $n\ge3q+2k-3$. There are a profile $E$ and a set $X$ of $k-1$ candidates, contained in a winner of $\LL_q$ at $E$ and in a winner of $\GG_q$ at $E$, such that no rule with JR and both clauses of the overlapping axiom has a winner at $E$ that contains $X$. In particular $\LL_q$ violates clause \clsome{} at these sizes.
+\end{enumerate}
+\end{mainthm}
+
+Part (a) rests on a finite check done by computer; the other parts are proved by hand. To our knowledge (a) and (b) are new. They exclude classes of rules, not all rules. A rule with JR and the overlapping axiom for some $k\ge27$ must omit a winner of $\FF$, or have a winner without a candidate that lies in all winners of $\FF$, at some profile. It is open whether such a rule exists for any $k\ge6$ at all sizes.
+
+In part (c) it matters that $X$ lies in a committee that contains the largest lock. There are simple profiles at which JR and clause \clall{} alone exclude a set because it does not fit into a committee together with a lock: if each of $v,y,z$ has $q$ single-candidate ballots, all other ballots are empty, and then one voter of $y$ and one of $z$ add $\{v,y,z\}$, all winners still contain $v$, $y$ and $z$, which form a lock, although every committee with $v$ has JR. Part (c) does not show that a rule with JR and the overlapping axiom does not exist; the added sets in its proof meet the old ballots. An example in \cite{Repo} with $k=4$, $m=6$ and $n=8$, the profile of Proposition~\ref{prop:allrules}(a), contains a conflict of the same kind for a committee with JR that does not contain the largest lock. We found no statement like (c), where the committee wins under $\LL_q$.
+
+\paragraph{The disjoint axiom.} Give every voter the budget $1$ and every candidate the price $p$. Voters buy candidates whom they approve, sharing the price in any way. A \emph{plan} is a set of at most $k$ bought candidates with the payments. It is \emph{terminal} if for every other candidate $c$ the supporters of $c$ have less than $p$ left together. The \emph{purchase rule} $\MM_p$ elects all committees that contain the bought set of a terminal plan. The property PJR+ of Brill and Peters \cite{BP23}, defined in Section~\ref{sec:disjoint}, implies PJR and JR.
+
+\begin{mainthm}\label{thm:E}
+For all $m>k$, all $n$ and every real $p>n/(k+1)$ the rule $\MM_p$ has non-empty outputs, is anonymous and neutral, and satisfies the disjoint axiom. If $W$ is a winner at $E$ and $X\subseteq W$, then $W$ is a winner at $E_{i+X}$, also if $X$ meets $A_i$. For $p=n/k$ every winner has PJR+.
+\end{mainthm}
+
+So the disjoint axiom is compatible with PJR for all sizes. We found no earlier rule with ties that has PJR and satisfies the disjoint axiom. For EJR we have rules only for $k\le3$ and for $m=k+1$. For $k=2$ a rule with EJR and the overlapping axiom is claimed with a proof in \cite{Repo}. Our rules belong to a classical family. An \emph{ABC scoring rule} for a fixed $k$ is given by numbers $s(a,u)$, $0\le u\le k$, that do not decrease in $u$, including the step from $u=0$ to $u=1$; a voter with $a$ approved candidates, $u$ of them in $W$, gives $s(a,u)$ points to $W$, and the committees with most points win. The score does not depend on $n$. A \emph{resolute version} of a rule picks one of its winners at every profile.
+
+\begin{mainthm}\label{thm:F}
+Let $m>k$ be given. Some ABC scoring rule for $k$ has JR for all $n$ and satisfies the disjoint axiom for all $n$ if and only if $k\le3$ or $m=k+1$. In these cases there is such a rule with EJR. If $k\ge4$ and $m\ge k+2$, then every ABC scoring rule with JR for all $n$ violates clause \clall{} for some $n$ and clause \clsome{} for some $n$, and every resolute version of it violates the disjoint axiom for some $n$.
+\end{mainthm}
+
+To our knowledge Theorem~\ref{thm:F} is new. For $k\ge4$ and $m\ge k+2$ it is open whether some rule has EJR and satisfies the disjoint axiom.
+
+\paragraph{Relation to earlier work.} The repository \cite{Repo} studies the same Question~13. It claims positive answers for $k=2$ and for $n\le k$ with proofs, and it states that the general question is open. It calls a set $S$ quota-closed-matchable if its members have disjoint blocks of $q$ supporters whose whole ballots lie in $S$. It claims with a proof that the JR committees containing the largest such set $Q(E)$ form a rule with JR and clause \clsome{} at all sizes, and with clause \clall{} for $X\subseteq Q(E)$; clause \clall{} fails in general, for instance for $k=3$, $n=6$, $m=5$. The set $Q(E)$ lies in our largest lock, and all winners of $\GG_q$ and of $\LL_q$ with $q=\lceil n/k\rceil$ win under that rule (Remark~\ref{rem:repo}). For $m=k+1$ the rules coincide, and the results of \cite{Repo} give both clauses. On a finite domain \cite{Repo} also constructs the greatest rule with JR and clause \clall{}, if one exists; $\LL_q$ shows that it exists for all $n$, $k$ and $m>k$. The largest lock enlarges the closed set $Q(E)$, so that clause \clall{} holds at all sizes. In contrast to the forced core of \cite{Repo}, a fixed point over profiles, it is defined by a certificate at one profile.
+
+If $k$ divides $n$ and $q=n/k$, then the winners of $\GG_q$ satisfy a strengthening of the \emph{sub-core} of Munagala, Shen and Wang \cite[Definition~7.2]{MSW}, in which each candidate of the deviation is paid by its own supporters and payers of elected candidates need only keep what they have (Remark~\ref{rem:subcore}). Dong and Peters \cite{DP26} proved that the sub-core implies PJR+ and a further axiom, FPJR, and that it is monotone when members of a committee gain approvals. Funded sets are the fundable sets of Ai and Tao \cite[Definition~5.1]{AT26}. The condition that defines $\FF$ is a relative for JR of a refilling condition of Oh and Peters \cite[Section~5]{OP26}. They ask that after the resignation of any members of a committee the rest can be completed to a committee with a given proportionality axiom, and they show that JR clashes with a stronger form of this demand \cite[Theorem~3.4]{OP26}. The committees elected by $\MM_{n/k}$ are those that contain a maximal affordable set in the sense of \cite[Section~6]{OP26}, where the affordable sets are those of Brill and Peters \cite{BP24}; it is known that they have PJR+ \cite[Section~6]{OP26}.
+
+Rules that always return a single winner are more constrained. If $k\ge3$ divides $n$, then no such rule has JR and the overlapping axiom (Proposition~\ref{prop:forced}). In substance this is known: for $m=k+1$ it follows from the impossibility theorem of Peters \cite[Theorem~5.1]{P18} for proportional and strategyproof rules (weak efficiency, which the theorem also assumes, is needed only for $m>k+1$), and the argument of Ai and Tao \cite{AT26} covers more candidates. Papasotiropoulos and Schierreich \cite{PS26} gave a resolute rule with JR for all sizes that keeps a single winning candidate $c$ elected when a voter adds $c$. For lotteries over committees, Kehne, Schmidt-Kraepelin and Sornat \cite{KSS} combined a form of EJR with monotonicity of the probabilities, and they noted that the deterministic question is open. Lackner and Skowron \cite{LS18} characterised a class of scoring rules by a stronger monotonicity axiom, for rules that rank all committees and for one added candidate. Aziz et al.\ \cite[Theorem~11]{ABCEFW} showed that proportional approval voting is the only rule in its class with EJR. There one weight sequence serves all $k$; the weights in Theorem~\ref{thm:F} for $k\le3$ depend on $k$, so there is no contradiction.
+
+\paragraph{Idea of the proofs.} For $\GG_q$ clause \clsome{} is easy, because good sets can be enlarged step by step until a winner is reached. For clause \clall{} we take a committee that wins only after the change and walk from it by exchanges of single candidates to a winner of the old profile without $X$. The largest good subset of the committee grows in every step, and a counting argument that uses $n\le2k+3q-5$ controls the walk. For $\LL_q$ clause \clall{} is built in, and for $m\le k+2$ the locks have so simple a form that clause \clsome{} can be read off by counting voters. For $\FF$ clause \clall{} follows from an extension lemma: a free set together with a set funded by voters who miss it is free. For $k=5$ the main work is to show that every maximal free set with fewer than five members lies in a persistent committee. The limits in Theorem~\ref{thm:D}(b) come from profiles in which a table prescribes which candidates lose their funding when a given small set is elected. For $k=27$ the table is built from the nineteen translates of the set of non-zero squares modulo~$19$.
+
+\paragraph{Proofs by hand and computations.} Theorems~\ref{thm:A}, \ref{thm:B}, \ref{thm:C}, \ref{thm:E} and~\ref{thm:F} and parts (b) and (c) of Theorem~\ref{thm:D} are proved by hand in full. Computations enter the proofs of Theorem~\ref{thm:D}(a), of Theorem~\ref{thm:Pfails}, which says that $\PP$ fails for $k\ge10$, and of Proposition~\ref{prop:allrules}(b). Section~\ref{sec:comp} says what they decide, and which statements are also proved in Lean~4; Proposition~\ref{prop:allrules}(b) is one of them.
+
+\paragraph{Organisation.} Section~\ref{sec:prelim} fixes notation. Sections~\ref{sec:good}, \ref{sec:locks}, \ref{sec:free} and~\ref{sec:persist} treat the four rules for the overlapping axiom, Section~\ref{sec:limits} the limits, and Section~\ref{sec:disjoint} the disjoint axiom. Section~\ref{sec:open} lists open questions.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $k,n\ge1$ and $m=|C|\ge k+1$. A \emph{committee} is a $k$-element subset of $C$. Ballots may be empty, and candidates without supporters are allowed. A \emph{supporter} of $c$ is a voter who approves $c$. For a profile $E$ and $S\subseteq C$ let
+\[
+N_E(S)=\{j: A_j\cap S\ne\emptyset\},\qquad \out_E(S)=\{j:A_j\cap S=\emptyset\}.
+\]
+A voter in $\out_E(S)$ \emph{misses} $S$. We omit $E$ if it is clear. In all arguments with one changed ballot, $E$ is the old profile, voter $i$ adds $X$, and $E'=E_{i+X}$.
+
+\paragraph{Funding.} Fix a group size $q$ with $n<q(k+1)$. Let $U$ be a set of voters and $Q\subseteq C$. An \emph{assignment} of $U$ to $Q$ gives some voters of $U$ one approved member of $Q$ each, so that every member of $Q$ gets at most $q$ voters. Let $r_U(Q)$ be the largest number of voters in such an assignment. Then $Q$ is funded by $U$ exactly if $r_U(Q)=q|Q|$. In a funding of $Q$, the $q$ voters given to $d$ are the \emph{payers} of $d$. By Hall's theorem $Q$ is funded by $U$ if and only if
+\[
+|\{j\in U: A_j\cap D\ne\emptyset\}|\ge q|D|\qquad\text{for all } D\subseteq Q .
+\]
+The function $r_U$ is the rank function of a transversal matroid, restricted to unions of blocks of $q$ parallel copies. We use these consequences.
+\begin{itemize}
+\item[(R1)] $r_U(Q)$ is monotone and submodular in $Q$, and $r_U(Q)\le|U|$.
+\item[(R2)] If $h$ voters are removed from $U$, then $r_U(Q)$ decreases by at most $h$.
+\item[(R3)] If $Q_0\subseteq Q$ is funded by $U$, then some largest assignment of $U$ to $Q$ gives $q$ voters to every member of $Q_0$.
+\end{itemize}
+Subsets of funded sets are funded, and a set funded by $U$ has at most $|U|/q$ members. So every funded set has at most $k$ members.
+
+\paragraph{Adding candidates one by one.} If voter $i$ adds $X$, we can also let $i$ add the members of $X\setminus A_i$ one after the other. We use this for clause \clall{} of $\GG_q$ only.
+
+\section{The good-set rule: few voters}\label{sec:good}
+
+Let $q\ge1$ and $n<q(k+1)$. For $V,Q\subseteq C$ let
+\[
+U_V(Q)=\{j: A_j\cap V\subseteq Q\}.
+\]
+A non-empty set $P$ is $V$-good if it is funded by $U_V(P)$. A committee $V$ is in $\GG_q(E)$ if and only if every $V$-good set is contained in $V$. The definition names no voter and no candidate, so $\GG_q$ is anonymous and neutral.
+
+\begin{lemma}\label{lem:union}
+\begin{enumerate}
+\item[\textup{(a)}] If $P$ and $P'$ are $V$-good and $P\setminus P'\subseteq V$, then $P\cup P'$ is $V$-good.
+\item[\textup{(b)}] If $P$ is $V$-good and $V'\subseteq V\cup P$, then $P$ is $V'$-good.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Fund $P'$ by $U_V(P')$ and $P\setminus P'$ by $U_V(P)$. A voter $j$ used in both has $A_j\cap V\subseteq P'$ and approves a member of $P\setminus P'$, which lies in $V$ but not in $P'$. This is impossible, so the two fundings use different voters. All of them lie in $U_V(P\cup P')$.
+
+(b) If $A_j\cap V\subseteq P$, then $A_j\cap V'\subseteq(A_j\cap V)\cup P=P$.
+\end{proof}
+
+\subsection{Non-empty outputs, JR and clause (some)}
+
+\begin{lemma}[Growth]\label{lem:growth}
+Let $V$ be a committee and $R\subseteq V$ either empty or $V$-good. Then some winner of $\GG_q$ contains $R$.
+\end{lemma}
+\begin{proof}
+Among the pairs $(V',R')$ with $R\subseteq R'\subseteq V'$, $|V'|=k$ and $R'$ empty or $V'$-good, choose one with $|R'|$ largest. Suppose that $V'$ is not a winner. Then there is a $V'$-good set $P\not\subseteq V'$. By Lemma~\ref{lem:union}(a) the set $Q=R'\cup P$ is $V'$-good. It is funded, so $|Q|\le k$, and there is a committee $V''$ with $Q\subseteq V''\subseteq V'\cup Q$. By Lemma~\ref{lem:union}(b) $Q$ is $V''$-good. As $|Q|>|R'|$, this contradicts the choice.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(a)}]
+Lemma~\ref{lem:growth} with $R=\emptyset$ shows that $\GG_q(E)\ne\emptyset$. If a candidate $c$ has $q$ supporters who approve no member of $V$, then $\{c\}$ is $V$-good and not contained in $V$, so $V$ is not a winner. This is JR for groups of $q$.
+
+For clause \clsome{} let $X\subseteq V\in\GG_q(E)$. If $V\in\GG_q(E')$, we are done. Otherwise some set $P\not\subseteq V$ is $V$-good at $E'$ and not at $E$. The ballots of all voters other than $i$ are the same, so $i\in U_V(P)$ at $E'$. Hence $X=X\cap V\subseteq P$. As $|P|\le k$, there is a committee $V'$ with $P\subseteq V'\subseteq V\cup P$. By Lemma~\ref{lem:union}(b) $P$ is $V'$-good at $E'$. By Lemma~\ref{lem:growth} some winner at $E'$ contains $P$, and so contains $X$.
+\end{proof}
+
+\subsection{The largest good subset of a committee}
+
+Fix a profile and a committee $B$. For $D\subseteq B$ let $\varphi_B(D)=|U_B(D)|-q|D|$. Since $U_B(D_1)\cap U_B(D_2)=U_B(D_1\cap D_2)$ and $U_B(D_1)\cup U_B(D_2)\subseteq U_B(D_1\cup D_2)$, the function $\varphi_B$ is supermodular. So there is a largest maximiser; we call it $\Delta_B$, and we put $\Gamma_B=U_B(\Delta_B)$. For $O\subseteq C\setminus B$ let
+\[
+t_B(O)=r_{\Gamma_B}(\Delta_B\cup O)-q|\Delta_B|.
+\]
+
+\begin{lemma}\label{lem:delta}
+\begin{enumerate}
+\item[\textup{(a)}] $\Delta_B$ is funded by $\Gamma_B$, and no voter in $\Gamma_B$ approves a member of $B\setminus\Delta_B$.
+\item[\textup{(b)}] If $\emptyset\ne D\subseteq B\setminus\Delta_B$, then at most $q|D|-1$ voters of $U_B(\Delta_B\cup D)$ are outside $\Gamma_B$.
+\item[\textup{(c)}] If $Q$ is $B$-good, then $Q\cap B\subseteq\Delta_B$.
+\item[\textup{(d)}] The function $t_B$ is monotone and submodular, $t_B(\emptyset)=0$ and $t_B(O)\le q|O|$. For non-empty $O\subseteq C\setminus B$ the set $\Delta_B\cup O$ is $B$-good if and only if $t_B(O)=q|O|$.
+\item[\textup{(e)}] $B\in\GG_q(E)$ if and only if $t_B(\{c\})\le q-1$ for every $c\in C\setminus B$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $\Delta=\Delta_B$ and $\Gamma=\Gamma_B$. (a) The second statement holds by the definition of $U_B$. For non-empty $D\subseteq\Delta$ the voters of $\Gamma$ who approve nothing in $D$ are those in $U_B(\Delta\setminus D)$. As $\varphi_B(\Delta\setminus D)\le\varphi_B(\Delta)$, at least $q|D|$ voters of $\Gamma$ approve a member of $D$. Hall's theorem gives the claim.
+
+(b) This is $\varphi_B(\Delta\cup D)<\varphi_B(\Delta)$, which holds as $\Delta$ is the largest maximiser.
+
+(c) The set $Q_1=Q\cup\Delta$ is $B$-good by (a) and Lemma~\ref{lem:union}(a), as $\Delta\setminus Q\subseteq B$. Let $D=(Q_1\cap B)\setminus\Delta$. The set $Q_1$ is funded by $U_B(Q_1)=U_B(\Delta\cup D)$. By (a) the $q|D|$ payers of $D$ are outside $\Gamma$. By (b) there are at most $q|D|-1$ of them if $D\ne\emptyset$. So $D=\emptyset$.
+
+(d) The first statement follows from (a), (R1) and (R3). For the second, $U_B(\Delta\cup O)=\Gamma$.
+
+(e) If $t_B(\{c\})=q$ for some $c\notin B$, then $\Delta\cup\{c\}$ is $B$-good by (d), and $B$ is not a winner. Conversely, let $Q$ be $B$-good, $c\in Q\setminus B$. By Lemma~\ref{lem:union}(a) $Q\cup\Delta$ is $B$-good, by (c) it equals $\Delta\cup(Q\setminus B)$, and it is funded by $U_B(\Delta\cup(Q\setminus B))=\Gamma$. So its subset $\Delta\cup\{c\}$ is funded by $\Gamma$, that is, $t_B(\{c\})=q$.
+\end{proof}
+
+For $S\subseteq B\setminus\Delta_B$ put
+\[
+\psi_B(S)=|U_B(\Delta_B\cup S)\setminus\Gamma_B|-q|S|=\varphi_B(\Delta_B\cup S)-\varphi_B(\Delta_B).
+\]
+This function is supermodular, $\psi_B(\emptyset)=0$, and $\psi_B(S)\le-1$ for $S\ne\emptyset$.
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+Let $z\in C\setminus B$ with $t_B(\{z\})=q$, let $j\in B\setminus\Delta_B$ and $B'=(B\setminus\{j\})\cup\{z\}$. Then $|\Delta_{B'}|\ge|\Delta_B|+1$. Moreover there is a set $S$ with $j\in S\subseteq B\setminus\Delta_B$ such that $a=q+\psi_B(S)$ satisfies $a\le q-1$ and
+\[
+t_{B'}(O)\le t_B\bigl(\{z\}\cup(O\setminus\{j\})\bigr)-q+a\qquad\text{for all }O\subseteq C\setminus B'.
+\]
+\end{lemma}
+\begin{proof}
+Write $\Delta=\Delta_B$, $\Gamma=\Gamma_B$ and $\Delta'=\Delta_{B'}$. The set $\Delta\cup\{z\}$ is $B$-good, hence $B'$-good by Lemma~\ref{lem:union}(b), hence contained in $\Delta'$ by Lemma~\ref{lem:delta}(c). Let $D=\Delta'\setminus(\Delta\cup\{z\})$ and $S=D\cup\{j\}$. Then $D\subseteq B\setminus(\Delta\cup\{j\})$ and $|\Delta'|=|\Delta|+1+|D|$.
+
+Every voter in $\Gamma_{B'}$ has a ballot that meets $B$ inside $\Delta\cup S$. So at most $|U_B(\Delta\cup S)\setminus\Gamma|=\psi_B(S)+q|S|=a+q|D|$ voters of $\Gamma_{B'}$ are outside $\Gamma$. The other voters of $\Gamma_{B'}$ approve no member of $B\setminus\Delta$. An assignment of $\Gamma_{B'}$ to $\Delta'\cup O$ can therefore use them only for members of $\Delta\cup\{z\}\cup(O\setminus\{j\})$. It follows that
+\[
+q|\Delta'|+t_{B'}(O)\le a+q|D|+q|\Delta|+t_B\bigl(\{z\}\cup(O\setminus\{j\})\bigr),
+\]
+which is the claim.
+\end{proof}
+
+\begin{lemma}[Counting]\label{lem:count}
+Let $a\le q-1$, and suppose that every $j\in B\setminus\Delta_B$ lies in a set $S_j\subseteq B\setminus\Delta_B$ with $q+\psi_B(S_j)\ge a$. Then $n\ge|\Gamma_B|+a(k-|\Delta_B|)$.
+\end{lemma}
+\begin{proof}
+Cover $B\setminus\Delta_B$ by sets $S_1,\dots,S_h$ of this kind, each containing an element that is not in the earlier ones. Then $h\le|B\setminus\Delta_B|$. As $\psi_B\le0$, supermodularity gives $\psi_B(A\cup S)\ge\psi_B(A)+\psi_B(S)$ for all $A,S\subseteq B\setminus\Delta_B$. So $\psi_B(B\setminus\Delta_B)\ge h(a-q)\ge|B\setminus\Delta_B|(a-q)$. The left side is $n-|\Gamma_B|-q|B\setminus\Delta_B|$, since $U_B(B)$ is the set of all voters.
+\end{proof}
+
+\subsection{Clause (all)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(b)}]
+It suffices to treat a single added candidate: if $X$ is contained in every winner at $E$ and voter $i$ adds the members of $X\setminus A_i$ one after the other, then in every step the set of winners can only shrink, so the next added candidate is again in every winner. So let $x\notin A_i$ be in every winner at $E$ and $E'=E_{i+\{x\}}$. We suppose that $V$ is a winner at $E'$ but not at $E$, and we derive a contradiction by constructing a winner at $E$ without $x$. From here on all notions refer to $E$.
+
+\emph{Step 1: the voter $i$.} Let $P\not\subseteq V$ be $V$-good. Then $P$ is not $V$-good at $E'$. So every funding of $P$ by $U_V(P)$ uses $i$. Moreover $x\in V\setminus P$, since otherwise the ballot of $i$ at $E'$ would still meet $V$ inside $P$, and the funding would be valid at $E'$. By Lemma~\ref{lem:delta}(e) there is $u\in C\setminus V$ with $t_V(\{u\})=q$, and $\Delta_V\cup\{u\}$ is such a set $P$. It is funded by $\Gamma_V$. Hence $x\in V\setminus\Delta_V$ and $i\in\Gamma_V$.
+
+\emph{Step 2.} We claim that
+\begin{equation}\label{eq:start}
+t_V(O)\le(q-1)|O|+1\qquad\text{for all }O\subseteq C\setminus V.
+\end{equation}
+Write $\Delta=\Delta_V$, $\Gamma=\Gamma_V$ and $\Gamma^-=\Gamma\setminus\{i\}$. We first show that $\Delta$ is funded by $\Gamma^-$. Otherwise, by Hall's theorem, some $D\subseteq\Delta$ has fewer than $q|D|$ supporters in $\Gamma^-$, and so exactly $q|D|$ in $\Gamma$, one of whom is $i$. In a funding of $\Delta\cup\{u\}$ by $\Gamma$ all of them pay for $D$. So $(\Delta\setminus D)\cup\{u\}$ is funded by voters other than $i$ whose ballots meet $V$ inside $\Delta\setminus D$, against Step~1.
+
+For $c\in C\setminus V$ the set $\Delta\cup\{c\}$ is not funded by $\Gamma^-$, again by Step~1. So $r_{\Gamma^-}(\Delta\cup\{c\})\le q|\Delta|+q-1$, and $r_{\Gamma^-}(\Delta\cup O)\le q|\Delta|+(q-1)|O|$ by submodularity. By (R2) $r_\Gamma(\Delta\cup O)$ is larger by at most $1$. This proves \eqref{eq:start}.
+
+\emph{Step 3: the invariant.} We say that a committee $B$ has property (W) if $x\notin B$, $|\Delta_B|\ge1$ and
+\[
+t_B(O)\le(q-1)|O|\qquad\text{for all }O\subseteq C\setminus B\text{ with }x\in O.
+\]
+The committee $V_0=(V\setminus\{x\})\cup\{u\}$ has property (W). Indeed, Lemma~\ref{lem:exchange} applies to $B=V$, $z=u$ and $j=x$. For $x\in O\subseteq C\setminus V_0$ the set $\{u\}\cup(O\setminus\{x\})$ has $|O|$ members, so \eqref{eq:start} gives
+\[
+t_{V_0}(O)\le t_V\bigl(\{u\}\cup(O\setminus\{x\})\bigr)-1\le(q-1)|O| .
+\]
+
+\emph{Step 4: the walk.} Let $B$ have property (W) and not be a winner at $E$. There is $z\notin B$ with $t_B(\{z\})=q$, and $z\ne x$ by (W). The set $\Delta_B\cup\{z\}$ is funded, so $q(|\Delta_B|+1)\le n<q(k+1)$ and $B\setminus\Delta_B\ne\emptyset$. For every $j\in B\setminus\Delta_B$ Lemma~\ref{lem:exchange} gives a set $S_j$ and a number $a(j)=q+\psi_B(S_j)\le q-1$. We choose $j$ with $a=a(j)$ smallest and put $B'=(B\setminus\{j\})\cup\{z\}$. We show that $B'$ has property (W). We have $x\notin B'$ and $|\Delta_{B'}|>|\Delta_B|\ge1$. Let $x\in O\subseteq C\setminus B'$ and $O'=O\setminus\{j\}$. Then $x\in O'$, as $j\in B$ and $x\notin B$.
+
+If $a\le1$, then by property (W) of $B$
+\[
+t_{B'}(O)\le t_B(\{z\}\cup O')-q+1\le(q-1)(|O|+1)-(q-1)=(q-1)|O| .
+\]
+This settles the case $q\le2$, as $a\le q-1$. If $a\ge2$, then $q\ge3$ and $n\le2k+3q-5$. By Lemma~\ref{lem:count}
+\[
+t_B(\{z\}\cup O')\le|\Gamma_B|-q|\Delta_B|\le n-a(k-|\Delta_B|)-q|\Delta_B|\le n-ak-(q-a),
+\]
+where the last step uses $|\Delta_B|\ge1$. We have $k\ge2$, since $1\le|\Delta_B|<k$. So
+\[
+t_{B'}(O)\le n-2q-a(k-2)\le n-2q-2(k-2)\le q-1\le(q-1)|O| .
+\]
+In both cases $B'$ has property (W). Since $|\Delta_B|$ grows in every step and is at most $k$, the walk from $V_0$ ends at a winner at $E$ that does not contain $x$. This is the contradiction.
+\end{proof}
+
+\begin{proof}[Proof of the last statement of Theorem~\ref{thm:A}]
+Let $k=1$ and $q=n$. Then $n<2q$, and $q\le2$ or $n\le2+3q-5$. So (b) gives a rule with JR for every $n$. Let $k\ge2$. If $n\le2k$, take $q=\lceil n/k\rceil\le2$. If $2k<n\le2k+4$, take $q=3\le\lceil n/k\rceil$; then $n<3(k+1)$ and $n\le2k+3q-5$. For $(k,n)=(6,19)$ take $q=4=\lceil19/6\rceil$; then $2k+3q-5=19$ and $n<28$.
+\end{proof}
+
+For $k\ge6$ these are all sizes that Theorem~\ref{thm:A}(b) covers with $q\le\lceil n/k\rceil$. A larger $q$ only weakens the conditions, so $q=\lceil n/k\rceil$ is the best choice. For $q=3$ the condition is $n\le2k+4$. For $q=4$ it needs $3k<n\le2k+7$, so $k=6$ and $n=19$. For $q\ge5$ it needs $(q-1)k<2k+3q-5$, that is, $k<3+4/(q-3)$, so $k<5$.
+
+\subsection{The range is exact}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(c)}]
+Let $q\ge3$, $m\ge k+2$ and $3q+2k-4\le n<q(k+1)$. For $k\le2$ there is no such $n$, as then $q(k+1)-1\le2k+3q-5$. So let $k\ge3$. Take candidates $a,b,x,c_1,\dots,c_{k-1}$; further candidates have no supporters. The ballots of $E$ are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$q$ times $\{a\}$, & $q-2$ times $\{x\}$, \\
+once $\{x,b\}$, & $q-1$ times $\{b\}$, \\
+twice $\{x,c_h\}$ for each $h=1,\dots,k-1$, & $n-(3q+2k-4)$ times $\emptyset$.
+\end{tabular}
+\end{center}
+
+\emph{Every winner at $E$ contains $a$, $b$ and $x$.} Every committee $W$ with JR for groups of $q$ contains $a$. Suppose that $x\notin W$. The candidate $b$ has $q$ supporters whose ballots contain no other candidate than $x$, so $b\in W$. With $a$ and $b$ in $W$, some $c_h$ is not in $W$. Then the $q-2$ voters $\{x\}$ and the two voters $\{x,c_h\}$ are $q$ supporters of $x$ without a member of $W$, against JR. So $x\in W$. Next let $W$ be a winner of $\GG_q$ and suppose that $b\notin W$. As $a,x\in W$, some $c_h$ is not in $W$. The $q-1$ voters $\{b\}$, the voter $\{x,b\}$, the $q-2$ voters $\{x\}$ and the two voters $\{x,c_h\}$ have ballots that meet $W$ inside $\{x\}$. The first $q$ of them can pay for $b$ and the other $q$ for $x$. So $\{b,x\}$ is $W$-good and not contained in $W$, a contradiction.
+
+\emph{The disjoint addition.} A voter $i$ with ballot $\{a\}$ adds $X=\{b,x\}$, which is contained in every winner at $E$. We show that $V=\{x,c_1,\dots,c_{k-1}\}$ wins at $E'$. It does not contain $b$, so clause \clall{} fails. Let $P\not\subseteq V$ be funded by voters whose ballots meet $V$ inside $P$. Then $P\setminus V\subseteq\{a,b\}$, as the further candidates have no supporters. Let $e=|P\setminus V|\in\{1,2\}$. If $x\in P$ and $P$ contains $h$ of the $c$'s, then the usable voters are $i$, the $q-2$ voters $\{x\}$, the voter $\{x,b\}$, $2h$ voters $\{x,c\}$, and $q-1$ single-candidate ballots for each member of $P\setminus V$. These are $q+2h+e(q-1)$ voters, fewer than $q(1+h+e)$. If $x\notin P$, then the ballots of $i$ and of the voter $\{x,b\}$ are not usable, and $a$ and $b$ have only $q-1$ usable supporters each. So $P$ is not $V$-good in either case.
+\end{proof}
+
+The same computation shows that $\GG_q$ also fails if $i$ adds $\{a,x\}$. By the first part of the proof, a rule with JR for groups of $q$ and clause \clall{} never elects $V$ at the profile where one ballot $\{a\}$ has become $\{a,x\}$.
+
+\subsection{Computing winners}
+
+\begin{proposition}\label{prop:poly}
+Let $n<q(k+1)$. A winner of $\GG_q$ can be found in polynomial time, and it can be decided in polynomial time whether a given committee is a winner.
+\end{proposition}
+\begin{proof}
+For a committee $B$, maximising $\varphi_B$ is a project selection problem: voter $j$ yields $1$ if all of $A_j\cap B$ is chosen, and every chosen candidate costs $q$. It is solved by one minimum cut, and the largest maximiser $\Delta_B$ can be read off a maximum flow. By Lemma~\ref{lem:delta}(e) it remains to test with $m-k$ bipartite matchings whether $\Delta_B\cup\{c\}$ is funded by $\Gamma_B$ for some $c\notin B$. This decides whether $B$ is a winner. If $\Delta_B\cup\{z\}$ is funded by $\Gamma_B$ for some $z\notin B$, then $q(|\Delta_B|+1)\le n<q(k+1)$, so there is $j\in B\setminus\Delta_B$, and we replace $B$ by $(B\setminus\{j\})\cup\{z\}$. By Lemma~\ref{lem:exchange} $|\Delta_B|$ grows. So at most $k$ exchanges lead to a winner.
+\end{proof}
+
+\begin{remark}\label{rem:subcore}
+A committee $W$ is in the sub-core \cite{MSW} if there are no set $S\ne\emptyset$ of voters and no set $T$ of candidates with $|T|\le k|S|/n$ and $A_j\cap W\subsetneq A_j\cap T$ for all $j\in S$. Let $k$ divide $n$ and $q=n/k$. Then every winner of $\GG_q$ is in the sub-core, and by \cite[Sections~5 and~F.7]{DP26} it has PJR+. To see the first statement, let $S$ and $T$ violate the sub-core condition for $W$ with $|T|$ smallest; so $q|T|\le|S|$. Then $T$ is funded by $S$. Otherwise, by Hall's theorem, there is $D\subseteq T$ such that the set $S'$ of the voters in $S$ who approve a member of $D$ has fewer than $q|D|$ members. Then $|S\setminus S'|>q|T\setminus D|$, and the sets $S\setminus S'$ and $T\setminus D$ violate the condition as well, against the choice of $T$. The voters in $S$ have $A_j\cap W\subseteq T$, so $T$ is $W$-good. Each of them approves a member of $T\setminus W$. So $T\not\subseteq W$, and $W$ is not a winner. The converse fails: for $k=4$, $q=2$ and the ballots $x$, $x$, $xu$, $uz$, $z$, $z$, $w$, $t$ the committee $\{x,z,w,t\}$ is in the sub-core, but $\{x,z,u\}$ is a good set for it. The rule $\GG_q$ does not have EJR: for $k=n=2$ and the ballots $abc$, $abd$ the committee $\{c,d\}$ wins.
+\end{remark}
+
+\section{The lock rule: few losing candidates}\label{sec:locks}
+
+Let $q\ge1$ and $n<q(k+1)$.
+
+\subsection{Pairs and locks}
+
+\begin{definition}
+A \emph{pair} at a profile $E$ consists of disjoint sets $S,D\subseteq C$ with $|S|+|D|\ge k+1$ such that $D$ is funded by $\out_E(S)$. A \emph{lock} at $E$ is a set $Y\subseteq C$ with $|Y|\le k$ such that every $T\subseteq C\setminus Y$ with $|T|=k+1-|Y|$ is the first member of a pair.
+\end{definition}
+
+The empty set is a lock, since $(T,\emptyset)$ is a pair if $|T|=k+1$. No pair has $S=\emptyset$, because a funded set has at most $k$ members.
+
+\begin{lemma}[Merging]\label{lem:merge}
+Let $D_1$ be funded by $\out(S_1)$ and $D_2$ by $\out(S_2)$. Then $D_1\cup(D_2\cap S_1)$ is funded by $\out(S_1\cap S_2)$. If moreover $S_1\subseteq S_2\cup D_2$, $S_2\cap D_2=\emptyset$ and $|S_1|+|D_1|\ge k+1$, then $(S_1\cap S_2,\,D_1\cup(D_2\cap S_1))$ is a pair.
+\end{lemma}
+\begin{proof}
+The payers of $D_2\cap S_1$ approve a member of $S_1$, so they are different from the payers of $D_1$. All of them miss $S_1\cap S_2$. For the second statement, $|S_1\cap S_2|+|D_2\cap S_1|=|S_1|$, and $D_1$ is disjoint from $S_1$.
+\end{proof}
+
+\begin{lemma}\label{lem:lockunion}
+The union of two locks is a lock. So there is a largest lock $\Lambda(E)$.
+\end{lemma}
+\begin{proof}
+Let $Y_1$ and $Y_2$ be locks, $Y=Y_1\cup Y_2$ and $t=\max(0,k+1-|Y|)$. Let $T\subseteq C\setminus Y$ with $|T|=t$. We show that $T$ is the first member of a pair.
+
+Choose $A\subseteq Y_1\setminus Y_2$ with $|A|=k+1-|Y_2|-t$; this number is between $0$ and $|Y|-|Y_2|=|Y_1\setminus Y_2|$. The set $T_2=T\cup A$ is disjoint from $Y_2$ and has $k+1-|Y_2|$ members. So there is a pair $(T_2,D_2)$, and $|D_2|\ge|Y_2|$. As $D_2$ is disjoint from $A$, we have
+\[
+|D_2\setminus Y_1|\ge|Y_2|-(|Y_1|-|A|)=k+1-|Y_1|-t\ge0 .
+\]
+Take $R\subseteq D_2\setminus Y_1$ with $k+1-|Y_1|-t$ members. The set $T_1=T\cup R$ is disjoint from $Y_1$ and has $k+1-|Y_1|$ members. So there is a pair $(T_1,D_1)$. Since $T_1\subseteq T_2\cup D_2$ and $T_1\cap T_2=T$, Lemma~\ref{lem:merge} gives a pair with first member $T$.
+
+If $|Y|\ge k+1$, then $T=\emptyset$, but no pair has the first member $\emptyset$. So $|Y|\le k$, and $Y$ is a lock. Hence the union of all locks is a lock.
+\end{proof}
+
+\begin{lemma}\label{lem:lockkeep}
+If $Y$ is a lock at $E$ and $X\subseteq Y$, then $Y$ is a lock at $E_{i+X}$. In particular $\Lambda(E)\subseteq\Lambda(E_{i+X})$ for $X\subseteq\Lambda(E)$.
+\end{lemma}
+\begin{proof}
+The pairs that show that $Y$ is a lock have a first member disjoint from $Y$. A voter who misses it still misses it after adding members of $Y$, and no approval is lost. So these pairs stay pairs.
+\end{proof}
+
+\begin{lemma}\label{lem:lockJR}
+Let $Y$ be a lock and $T\subseteq C\setminus Y$ with $|T|=k-|Y|$. If $T$ is not the first member of a pair, then the committee $T\cup Y$ has JR for groups of $q$.
+\end{lemma}
+\begin{proof}
+Suppose that $q$ supporters of $c$ miss $T\cup Y$. Then $c\notin T\cup Y$, and there is a pair $(T\cup\{c\},D)$. The payers of $D$ do not approve $c$. So $D\cup\{c\}$ is funded by $\out(T)$, and $(T,D\cup\{c\})$ is a pair, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}\textup{(a)}]
+JR, anonymity and neutrality hold by definition. Write $\Lambda=\Lambda(E)$. If $|\Lambda|=k$, then $T=\emptyset$ is not the first member of a pair, and $\Lambda$ has JR for groups of $q$ by Lemma~\ref{lem:lockJR}. So $\Lambda$ is the only winner. Let $|\Lambda|<k$. For every $z\in C\setminus\Lambda$ the set $\Lambda\cup\{z\}$ is not a lock. So some $T\subseteq C\setminus(\Lambda\cup\{z\})$ with $|T|=k-|\Lambda|$ is not the first member of a pair. By Lemma~\ref{lem:lockJR} the committee $T\cup\Lambda$ has JR for groups of $q$, so it is a winner without $z$. Hence there are winners, and their intersection is $\Lambda$.
+
+If $X$ is contained in every winner at $E$, then $X\subseteq\Lambda(E)\subseteq\Lambda(E_{i+X})$ by Lemma~\ref{lem:lockkeep}, so $X$ is contained in every winner at $E_{i+X}$.
+\end{proof}
+
+\subsection{At most two losing candidates}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}\textup{(b)} for $m=k+2$]
+Let $m=k+2$ and $q=\lceil n/k\rceil$. By part (a) only clause \clsome{} is left. If $Y$ is a lock, then the sets $T\subseteq C\setminus Y$ with $k+1-|Y|$ members are the sets $C\setminus(Y\cup\{c\})$ with $c\in C\setminus Y$. The second member of a pair with this first member lies in $Y\cup\{c\}$. So
+\begin{equation}\label{eq:lock2}
+\parbox{0.8\textwidth}{for every $c\in C\setminus Y$, at least $|Y|$ members of $Y\cup\{c\}$ are funded by voters whose ballots are contained in $Y\cup\{c\}$.}
+\end{equation}
+
+Let $X\subseteq V\in\LL_q(E)$ and $E'=E_{i+X}$, and suppose that no winner at $E'$ contains $X$. Let $Y=\Lambda(E')$. All winners at $E'$ contain $Y$, so $X\not\subseteq Y$.
+
+\emph{Step 1: $|X\setminus Y|=1$.} Suppose that $|X\setminus Y|\ge2$. Every set $T\subseteq C\setminus Y$ with $k+1-|Y|$ members omits only one element of $C\setminus Y$, so it meets $X$. Hence $i$ does not miss $T$ at $E'$, and every pair $(T,D)$ at $E'$ is a pair at $E$. So $Y$ is a lock at $E$, and $Y\subseteq\Lambda(E)\subseteq V$. The committee $V$ has JR at $E'$, since only members of $V$ got new approvals. So $V$ is a winner at $E'$ that contains $X$, a contradiction.
+
+\emph{Step 2.} Let $X\setminus Y=\{c\}$ and $Z=C\setminus(Y\cup\{c\})$, so $|Z|=k+1-|Y|\ge1$. For distinct $a,b\in Z$ the committee $C\setminus\{a,b\}$ contains $Y\cup X$. It is not a winner at $E'$, so it does not have JR there. Hence one of $a,b$ has $q$ supporters whose ballots at $E'$ are contained in $\{a,b\}$. We start with the set $Z$, take two of its members, remove the one just found, and repeat this with the remaining set until one element $e$ is left. The groups found on the way are disjoint, because the ballots in a later group do not contain the candidates removed earlier. So $Z\setminus\{e\}$ is funded at $E'$ by voters with ballots contained in $Z$.
+
+\emph{Step 3.} By \eqref{eq:lock2} for $e$, some $|Y|$ candidates are funded at $E'$ by voters with ballots contained in $Y\cup\{e\}$. A voter used in Step~2 approves a member of $Z\setminus\{e\}$, so it is not used here. Together this gives $q(|Z|-1+|Y|)=qk$ voters. None of them approves $c$, so $i$ is not among them. Hence $n\ge qk+1$, against $q=\lceil n/k\rceil$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}\textup{(b)} for $m=k+1$]
+Call $Y\subseteq C$ \emph{self-supported} if it is funded by voters whose ballots are contained in $Y$. The only $T\subseteq C\setminus Y$ with $k+1-|Y|$ members is $C\setminus Y$, and a pair $(C\setminus Y,D)$ has $D\subseteq Y$ and $|D|\ge|Y|$. So the locks are the self-supported sets. (A self-supported set is funded, so it has at most $k$ members.) The committee $C\setminus\{d\}$ contains $\Lambda(E)$ if and only if $d\notin\Lambda(E)$. In this case it has JR for groups of $q$, since otherwise $q$ voters have the ballot $\{d\}$, and $\{d\}$ is self-supported. So the winners are the committees $C\setminus\{d\}$ with $d\notin\Lambda(E)$.
+
+For clause \clsome{} let $X\subseteq C\setminus\{d\}$ with $d\notin\Lambda(E)$, and suppose that no winner at $E'=E_{i+X}$ contains $X$. Then $C\setminus\Lambda(E')\subseteq X$, so $d\in\Lambda(E')$. As $C\setminus\Lambda(E')\ne\emptyset$, the ballot of $i$ at $E'$ is not contained in $\Lambda(E')$. So $i$ is not a payer of $\Lambda(E')$, and $\Lambda(E')$ is self-supported at $E$. Hence $d\in\Lambda(E)$, a contradiction.
+\end{proof}
+
+For $m=k+1$ the winners of $\GG_q$ are the same. Indeed, for $V=C\setminus\{d\}$ and $d\in P$ we have $A_j\cap V\subseteq P$ if and only if $A_j\subseteq P$. So a set $P\not\subseteq V$ is $V$-good if and only if it is self-supported.
+
+\begin{remark}\label{rem:repo}
+For any $m$ let $Q(E)$ be the largest set that is funded by voters whose ballots are contained in it; it exists, since the union of two such sets is one. The rule of \cite{Repo} elects the JR committees that contain $Q(E)$. If $S$ is funded by voters with ballots contained in $S$ and $T\subseteq C\setminus S$ has $k+1-|S|$ members, then $(T,S)$ is a pair. So $Q(E)$ is a lock, and $Q(E)\subseteq\Lambda(E)$. Also $Q(E)$, if it is not empty, is $V$-good for every $V$, so every winner of $\GG_q$ contains it. This proves the statements on \cite{Repo} in Section~\ref{sec:intro}. For $m=k+2$ the inclusion $Q(E)\subseteq\Lambda(E)$ can be strict: this happens in the example of \cite{Repo} with $k=3$, $n=6$ and the ballots $b$, $ad$, $b$, $d$, $cd$, $de$, where $Q(E)=\{b\}$ and $d\in\Lambda(E)$.
+\end{remark}
+
+\section{Free sets}\label{sec:free}
+
+In this section and the next, $q=\lceil n/k\rceil$. For a profile $E$ and a set $U$ of voters let $\nu_E(U)$ be the largest size of a set funded by $U$, and
+\[
+g_E(S)=|S|+\nu_E(\out_E(S))\qquad(S\subseteq C).
+\]
+A set $S$ is \emph{blocked} at $E$ if $g_E(S)\ge k+1$. A set $T$ is \emph{free} at $E$ if no $S\subseteq T$ is blocked, where $S=\emptyset$ and $S=T$ are included. Let $\KK(E)$ be the family of free sets. It is closed under subsets, and its members have at most $k$ elements. The empty set is never blocked, so $\emptyset\in\KK(E)$. The rule $\FF$ elects the free sets with exactly $k$ elements. It is anonymous and neutral.
+
+The following terms are used in Sections~\ref{sec:free} to~\ref{sec:limits}. Here $V$ is a committee and, as in Section~\ref{sec:intro}, $I(E)$ is the intersection of all winners of $\FF$ at $E$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\hline
+term&meaning&defined in\\
+\hline
+$S$ is blocked&$|S|+\nu(\out(S))\ge k+1$&Section~\ref{sec:free}\\
+$T$ is free&no subset of $T$ is blocked&Section~\ref{sec:free}\\
+$S$ kills $r$&some supporter of $r$ approves a member of $S$&Proposition~\ref{prop:P35}\\
+step at $V$ with label $X$&one voter adds a set $X\subseteq V$ to the ballot&Definition~\ref{def:persist}\\
+legal step&the label is not free after the step&Definition~\ref{def:persist}\\
+$V$ is persistent&$V$ has JR, and $I(G)\subseteq V$ for all $G$ reached by legal steps at $V$&Definition~\ref{def:persist}\\
+$S\ne\emptyset$ is ill&at least $(k+1-|S|)q$ voters miss $S$&Section~\ref{sec:tools}\\
+$V$ is safe&$I(G)\subseteq V$ for all $G$ reached by legal steps at $V$&Section~\ref{sec:tools}\\
+kill table $\kappa$&$\kappa(S)$: candidates that lose their funding if $S$ is elected&Section~\ref{sec:kill}\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Clause (all) for a class of rules}
+
+\begin{lemma}[Extension]\label{lem:ext}
+If $T$ is free and $D$ is funded by $\out(T)$, then $T\cap D=\emptyset$ and $T\cup D$ is free.
+\end{lemma}
+\begin{proof}
+The payers of $D$ approve nothing in $T$, so $D\cap T=\emptyset$. Let $S=S_1\cup S_2$ with $S_1\subseteq T$ and $S_2\subseteq D$, and let $Z$ be funded by $\out(S)$. The payers of $S_2$ are in $\out(T)\subseteq\out(S_1)$ and not in $\out(S)$. So $S_2\cup Z$ is funded by $\out(S_1)$, and $S_2\cap Z=\emptyset$. Hence $|S_2|+|Z|\le\nu(\out(S_1))\le k-|S_1|$, that is, $|S|+|Z|\le k$.
+\end{proof}
+
+\begin{lemma}\label{lem:Fnonempty}
+$\FF(E)$ is not empty, and every member of $\FF(E)$ has JR.
+\end{lemma}
+\begin{proof}
+Let $M$ be a largest set funded by the set of all voters, and let $W$ be any committee that contains $M$. Let $S\subseteq W$, $S_1=S\cap M$, $S_2=S\setminus M$, and let $Z$ be funded by $\out(S)$. The payers of $S_1$ are not in $\out(S)$, so $S_1\cup Z$ is funded and $|S_1|+|Z|\le|M|$. So $|S|+|Z|\le|S_2|+|M|\le k$. Hence $W$ is free. If $W$ is free, then $k+\nu(\out(W))\le k$, so no candidate has $q$ supporters who miss $W$.
+\end{proof}
+
+Let $I(E)$ be the intersection of the members of $\FF(E)$.
+
+\begin{lemma}\label{lem:addI}
+If $X\subseteq I(E)$ and $T$ is free at $E$, then $T\cup X$ is free at $E$. In particular every maximal free set contains $I(E)$.
+\end{lemma}
+\begin{proof}
+We may assume $T\cap X=\emptyset$. Suppose the statement fails, and choose a blocked set $S\subseteq T\cup X$ with $|S\cap X|$ smallest. As $T$ is free, there is $x\in S\cap X$. By the choice of $S$ no subset of $S\setminus\{x\}$ is blocked, so $S\setminus\{x\}$ is free and $|S|-1\le k$. As $S$ is blocked, there is a set $Z$ funded by $\out(S)$ with $|Z|=k+1-|S|$. By Lemma~\ref{lem:ext} $(S\setminus\{x\})\cup Z$ is free. It has $k$ elements, so it is in $\FF(E)$. It does not contain $x$, because the payers of $Z$ miss $S$. This contradicts $x\in I(E)$.
+\end{proof}
+
+Let $\FF^{*}(E)$ be the set of committees that contain a maximal member of $\KK(E)$, and let $\FF^{+}(E)$ be the set of committees that have JR at $E$ and contain $I(E)$.
+
+\begin{theorem}\label{thm:Fall}
+We have $\FF(E)\subseteq\FF^{*}(E)\subseteq\FF^{+}(E)$ for every profile $E$. Let $f$ be a rule with $\FF(E)\subseteq f(E)\subseteq\FF^{+}(E)$ for all $E$. Then $f$ has non-empty outputs and JR, and it satisfies clause \clall{} for all $X\subseteq C$, for all $m>k$ and $n$.
+\end{theorem}
+\begin{proof}
+A free committee is a maximal free set. Let $M$ be a maximal free set and $W\supseteq M$ a committee. If $q$ supporters of some $c$ miss $W$, then they miss $M$, so $M\cup\{c\}$ is free by Lemma~\ref{lem:ext}, although $c\notin M$. This contradicts the maximality, so $W$ has JR. With Lemma~\ref{lem:addI} this proves the inclusions.
+
+By Lemma~\ref{lem:Fnonempty} $f$ has non-empty outputs, and it has JR by definition of $\FF^{+}$. The intersection of $f(E)$ lies between that of $\FF^{+}(E)$ and that of $\FF(E)$, so it is $I(E)$. It remains to show that $X\subseteq I(E)$ implies $X\subseteq I(E')$ for $E'=E_{i+X}$. Let $W'\in\FF(E')$ and $T=W'\setminus X$.
+
+The set $T$ is free at $E$: for $S\subseteq T$ we have $S\cap X=\emptyset$, so $\out_{E'}(S)=\out_E(S)$, and the ballots only grow, so $g_E(S)\le g_{E'}(S)\le k$. By Lemma~\ref{lem:addI} $T\cup X$ is free at $E$. We show that $T\cup X$ is free at $E'$. Let $S\subseteq T\cup X$. If $S\cap X=\emptyset$, then $S\subseteq W'$ and $g_{E'}(S)\le k$. If $S\cap X\ne\emptyset$, then $i\notin\out_{E'}(S)$. So $\out_{E'}(S)\subseteq\out_E(S)$, all voters in it have the same ballot in both profiles, and $g_{E'}(S)\le g_E(S)\le k$. So $W'\cup X$ is free at $E'$ and has at most $k$ elements. Hence $X\subseteq W'$.
+\end{proof}
+
+\subsection{Clause (some) for the free-set rule}
+
+\begin{theorem}\label{thm:Fsome}
+Let $1\le s\le k$. The rule $\FF$ satisfies clause \clsome{} of the overlapping axiom for all sets $X$ with $|X|=s$, all $m>k$ and all $n$ if and only if $s\le2$ or $s\ge k-1$. So $\FF$ satisfies the overlapping axiom for all $m$ and $n$ if and only if $k\le4$.
+\end{theorem}
+
+The second statement follows from the first and Theorem~\ref{thm:Fall}, as every size $s\le k$ is $1$, $2$, $k-1$ or $k$ if and only if $k\le4$. In the rest of this section we prove the first statement.
+
+\paragraph{Notation.} Let $X\subseteq W\in\FF(E)$ and $E'=E_{i+X}$. For $S\subseteq C$ let $\mu(S)$ be the largest size of a set funded by voters other than $i$ who miss $S$. The number $\mu(S)$ is the same at $E$ and at $E'$. We have
+\begin{align}
+&|S|+\mu(S)\le g_E(S)\le k\quad\text{for }S\subseteq W,\label{eq:f1}\\
+&g_{E'}(S)=|S|+\mu(S)\quad\text{if }S\text{ meets }A_i\cup X.\label{eq:f2}
+\end{align}
+By Lemma~\ref{lem:ext} with $T=\emptyset$, every set funded at $E'$ is free at $E'$. If $W\in\FF(E')$, there is nothing to show. Otherwise $W$ has a subset that is blocked at $E'$. By \eqref{eq:f1} and \eqref{eq:f2} every such subset is disjoint from $A_i\cup X$. Let $R\subseteq W\setminus X$ be a minimal one. It is not empty, and $R\setminus\{r\}$ is free at $E'$ for $r\in R$. We have $\out_{E'}(R)=\out_E(R)$ and $g_E(R)\le k<g_{E'}(R)$. So there is a set $Z$ with $|Z|=k+1-|R|$ that is funded at $E'$ by $\out_{E'}(R)$, and in every such funding $i$ is a payer of some $x\in X\setminus A_i$.
+
+\begin{proof}[Proof for $s=1$, $s=k$ and $s=k-1$]
+If $s=1$, then $X=\{x\}\subseteq Z$. For $r\in R$ the set $(R\setminus\{r\})\cup Z$ is free at $E'$ by Lemma~\ref{lem:ext}, has $k$ elements and contains $X$.
+
+If $s=k$, then $W\setminus X=\emptyset$, so $R$ does not exist, and $W\in\FF(E')$.
+
+Let $s=k-1$. Then $R=W\setminus X=\{y\}$ and $|Z|=k$. The payers of $Z$ are $kq\ge n$ voters who do not approve $y$. So $n=kq$, and $y$ has no supporters. For $\emptyset\ne S\subseteq X$ we get $|S|+1+\mu(S)=|S\cup\{y\}|+\mu(S\cup\{y\})\le k$ by \eqref{eq:f1}, so $|S|+\mu(S)\le k-1$. Choose $c\in Z\setminus X$ and let $V=X\cup\{c\}$. We show that $V$ is free at $E'$. For $\emptyset\ne S\subseteq X$ this gives $g_{E'}(S)\le k-1$ and $g_{E'}(S\cup\{c\})\le|S|+1+\mu(S)\le k$ by \eqref{eq:f2}. The candidate $c$ has at least $q$ supporters at $E'$, so $g_{E'}(\{c\})\le1+(kq-q)/q=k$. Hence $X\subseteq V\in\FF(E')$.
+\end{proof}
+
+\begin{lemma}\label{lem:T}
+Let $V\supseteq X$ with $|V|\ge k$, and suppose that every subset of $V$ that is blocked at $E'$ contains $X$. Then $X$ is contained in a member of $\FF(E')$.
+\end{lemma}
+\begin{proof}
+If $V$ has no blocked subset, then $V$ is free, so $|V|=k$ and $V\in\FF(E')$. Otherwise let $S\subseteq V$ be a minimal blocked set. By \eqref{eq:f1} and \eqref{eq:f2} $X$ is not blocked, so $S$ contains $X$ and some $s\notin X$. The set $S\setminus\{s\}$ is free, so $|S|\le k+1$, and $\out_{E'}(S)$ funds a set $Z$ with $k+1-|S|$ members. By Lemma~\ref{lem:ext} $(S\setminus\{s\})\cup Z$ is free at $E'$. It has $k$ elements and contains $X$.
+\end{proof}
+
+\begin{proof}[Proof for $s=2$]
+Let $Z$ be a set with $k+1-|R|$ members that is funded at $E'$ by $\out_{E'}(R)$, and let $x\in X$ be a candidate for whom $i$ pays. Then $Z\setminus\{x\}$ is funded by the other payers, so $\mu(R)\ge k-|R|$. Let $T'\subseteq R$ be inclusion-minimal with $\mu(T')\ge k-|T'|$. Then
+\begin{equation}\label{eq:mu}
+\mu(T_1)\le k-1-|T_1|\qquad\text{for }T_1\subsetneq T' .
+\end{equation}
+There are at most $kq-1$ voters other than $i$, so $\mu(\emptyset)\le k-1$ and $T'\ne\emptyset$. Let $D$ be a set of $k-|T'|$ candidates that is funded by voters other than $i$ who miss $T'$; if $T'=R$, we take $D=Z\setminus\{x\}$. We fix this funding of $D$.
+
+\emph{Case 1: $X\subseteq D$.} Then $x\in D$, so $T'\ne R$, and $T'$ is free at $E'$ by the choice of $R$. By Lemma~\ref{lem:ext} $T'\cup D$ is free at $E'$. It has $k$ elements and contains $X$.
+
+\emph{Case 2: $X\not\subseteq D$.} Remove one element from $T'$ and call the remaining set $T$. As a proper subset of $R$ it is free at $E'$, and by Lemma~\ref{lem:ext} $T\cup D$ is free at $E'$ and has $k-1$ elements. Let $V=X\cup T\cup D$. As $T\cap X=\emptyset$ and $X\not\subseteq D$, we have $|V|\ge k$. We show that
+\begin{equation}\label{eq:one}
+g_{E'}(S)\le k\qquad\text{for all }S\subseteq V\text{ with }X\not\subseteq S .
+\end{equation}
+Then Lemma~\ref{lem:T} applies. If $S\subseteq T\cup D$, then \eqref{eq:one} holds, as $T\cup D$ is free. Otherwise $S$ contains exactly one member $x'$ of $X$, and $S=\{x'\}\cup T_1\cup J$ with $T_1\subseteq T$ and $J\subseteq D$. Let $Z_1$ be funded by voters other than $i$ who miss $S$. The payers of $J$ miss $T_1$ and do not miss $S$. So $J\cup Z_1$ is funded by voters other than $i$ who miss $T_1$, and $J\cap Z_1=\emptyset$. By \eqref{eq:mu} $|J|+|Z_1|\le\mu(T_1)\le k-1-|T_1|$. So $|S|+\mu(S)\le k$, and \eqref{eq:f2} gives \eqref{eq:one}.
+\end{proof}
+
+For the converse we need one failure and two ways to enlarge it.
+
+\begin{lemma}\label{lem:seat}
+For a profile $E$ let $\hat E$ be the profile with one new candidate $z$, $q$ new voters with ballot $\{z\}$, and $k+1$ seats. Then $\lceil(n+q)/(k+1)\rceil=q$. A set $T$ is free at $\hat E$ if and only if $T\setminus\{z\}$ is free at $E$. So $\FF(\hat E)=\{W\cup\{z\}:W\in\FF(E)\}$ and $\FF^{*}(\hat E)=\{W\cup\{z\}:W\in\FF^{*}(E)\}$. If $\FF$ violates clause \clsome{} for $(E,i,X)$, then it does so for $(\hat E,i,X)$ and for $(\hat E,i,X\cup\{z\})$.
+\end{lemma}
+\begin{proof}
+From $k(q-1)<n\le kq$ we get $(k+1)(q-1)<n+q\le(k+1)q$. For $S\subseteq C$ the new voters fund $z$ and nothing else, so $g_{\hat E}(S)=g_E(S)+1$, and $g_{\hat E}(S\cup\{z\})=|S|+1+\nu_E(\out_E(S))=g_E(S)+1$. This gives the statements on free sets, $\FF$ and $\FF^{*}$.
+
+The profile after adding $X$ in $\hat E$ is $\widehat{E'}$, so the failure for $X$ carries over. Let voter $i$ add $X\cup\{z\}$ in $\hat E$, and let $G$ be the resulting profile. The set $X\cup\{z\}$ is contained in a member of $\FF(\hat E)$. Let $V$ be a committee with $k$ members that contains $X$. By assumption some $S\subseteq V$ is blocked at $E'$; let $Z$ be funded by $\out_{E'}(S)$ with $|S|+|Z|\ge k+1$. If $S$ meets $A_i\cup X$, then $i\notin\out_{E'}(S)$, the voters of $\out_{E'}(S)$ miss $S\cup\{z\}$ at $G$, and $g_G(S\cup\{z\})\ge|S|+1+|Z|\ge k+2$. If $S$ is disjoint from $A_i\cup X$, then $\out_G(S)$ contains $\out_{E'}(S)$ and the $q$ new voters, so it funds $Z\cup\{z\}$, and $g_G(S)\ge k+2$. So $V\cup\{z\}$ is not free at $G$, and no member of $\FF(G)$ contains $X\cup\{z\}$.
+\end{proof}
+
+\begin{proposition}\label{prop:P35}
+Let $k=5$, $m=17$ and $n=35$, so that $q=7$. Let $E$ be the profile in Table~\ref{tab:P35} and $X=\{r_0,x_1,x_2\}$. Then $X$ is contained in a member of $\FF(E)$, and if the voter $i$ with the empty ballot adds $X$, then none of the $91$ committees that contain $X$ is free. So $\FF$ violates clause \clsome{} of the disjoint axiom.
+\end{proposition}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rl@{\qquad}rl@{\qquad}rl@{\qquad}rl@{}}
+\hline
+no.&ballot&no.&ballot&no.&ballot&no.&ballot\\
+\hline
+1&$r_0r_1r_7r_{10}$&3&$r_1r_7r_8r_{11}r_{12}$&3&$r_3r_6r_{10}$&1&$r_5x_1y_1$\\
+3&$r_0r_7r_{10}$&3&$r_2r_5r_9$&3&$r_3r_6r_{11}$&1&$r_6x_2y_0$\\
+3&$r_0r_8r_9$&3&$r_2r_5r_{12}$&1&$r_3r_{11}x_1$&1&$r_8r_9y_0$\\
+3&$r_1r_4$&1&$r_2r_{12}x_2$&4&$r_4y_0y_1$&1&$\emptyset$ (voter $i$)\\
+\hline
+\end{tabular}
+\caption{The profile of Proposition~\ref{prop:P35} with $35$ voters and the candidates $r_0,\dots,r_{12},x_1,x_2,y_0,y_1$. The columns ``no.''\ give the number of voters with the ballot; a ballot $abc$ is the set $\{a,b,c\}$.}\label{tab:P35}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={draw,circle,fill=white,inner sep=0.6pt,minimum size=15pt,font=\scriptsize}]
+\node (r2) at (-3.6,0.8) {$r_2$};
+\node (r5) at (-3.6,-0.8) {$r_5$};
+\node (r9) at (-2.1,2) {$r_9$};
+\node (r12) at (-2.1,-2) {$r_{12}$};
+\node (r3) at (3.6,0.8) {$r_3$};
+\node (r6) at (3.6,-0.8) {$r_6$};
+\node (r10) at (2.1,2) {$r_{10}$};
+\node (r11) at (2.1,-2) {$r_{11}$};
+\node (r0) at (0,2.7) {$r_0$};
+\node (r8) at (-1.1,0.5) {$r_8$};
+\node (r7) at (1.1,0.5) {$r_7$};
+\node (r1) at (0,-0.4) {$r_1$};
+\node (r4) at (0,-1.4) {$r_4$};
+\foreach \a/\b in {r0/r1,r0/r7,r0/r8,r0/r9,r0/r10,r1/r4,r1/r7,r1/r8,r1/r10,r1/r11,r1/r12,r2/r5,r2/r9,r2/r12,r3/r6,r3/r10,r3/r11,r5/r9,r5/r12,r6/r10,r6/r11,r7/r8,r7/r10,r7/r11,r7/r12,r8/r9,r8/r11,r8/r12,r11/r12}
+\draw (\a)--(\b);
+\end{tikzpicture}
+\caption{The conflict graph of Table~\ref{tab:P35}. Two of the candidates $r_0,\dots,r_{12}$ are joined if they have a common supporter.}\label{fig:conflict}
+\end{figure}
+
+\begin{proof}
+Every $r_h$ has exactly $7=q$ supporters. The candidates $x_1$ and $x_2$ have two supporters each, $y_0$ has six and $y_1$ has five. So these four are never funded, also not after $i$ has added $X$. The candidate $r_h$ is funded only by all its supporters. A set of $r$'s is therefore funded by $\out_E(S)$ if and only if its members are pairwise not adjacent in the graph of Figure~\ref{fig:conflict} and no supporter of a member approves a candidate in $S$. We say that $S$ \emph{kills} $r_h$ if some supporter of $r_h$ approves a member of $S$. The candidate $x_1$ kills $r_3,r_5,r_{11}$; $x_2$ kills $r_2,r_6,r_{12}$; $y_0$ kills $r_4,r_6,r_8,r_9$; $y_1$ kills $r_4,r_5$; and $r_h$ kills itself and its neighbours in the graph.
+
+\emph{The committee $W=X\cup\{y_0,y_1\}$ is free at $E$.} For $S\subseteq W$ the number $\nu_E(\out_E(S))$ is the largest size of a set of pairwise non-adjacent $r$'s that $S$ does not kill. These numbers are in Table~\ref{tab:alpha}, and $|S|+\nu_E(\out_E(S))\le5$ in all $32$ cases.
+
+\emph{After the change.} The candidates $r_0$ and $r_1$ have exactly one common supporter $j$, the voter with ballot $r_0r_1r_7r_{10}$. At $E'$ voter $i$ approves $r_0$ and misses every set $S$ that is disjoint from $X$. If $j$ also misses $S$, then $i$ can pay for $r_0$ in place of $j$, and $r_0$ and $r_1$ can be funded together. Table~\ref{tab:blocked} lists $16$ sets $S$, and for each of them a set funded by $\out_{E'}(S)$ such that the two sizes add up to $6=k+1$. So all $16$ sets are blocked at $E'$. A committee $V\supseteq X$ is $X$ together with two of the other $14$ candidates. The first ten sets show that a free $V$ contains none of $r_2,r_3,r_5,\dots,r_{12}$. So $V\setminus X\subseteq\{r_1,r_4,y_0,y_1\}$. The last six sets exclude the six pairs $y_0y_1$, $r_4y_1$, $r_4y_0$, $r_1r_4$, $r_1y_1$ and $r_1y_0$.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l|cccc|cccc@{}}
+\hline
+&\multicolumn{4}{c|}{$r_0\notin S$}&\multicolumn{4}{c}{$r_0\in S$}\\
+$S\cap\{x_1,x_2\}$&$\emptyset$&$y_0$&$y_1$&$y_0y_1$&$\emptyset$&$y_0$&$y_1$&$y_0y_1$\\
+\hline
+$\emptyset$&4&3&3&3&3&2&2&2\\
+$x_1$&4&2&3&2&3&1&2&1\\
+$x_2$&4&3&3&2&3&2&1&1\\
+$x_1x_2$&3&1&2&1&1&0&0&0\\
+\hline
+\end{tabular}
+\caption{The numbers $\nu_E(\out_E(S))$ for the $32$ subsets $S$ of $W=\{r_0,x_1,x_2,y_0,y_1\}$. The columns give $S\cap\{y_0,y_1\}$.}\label{tab:alpha}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{\qquad}ll@{\qquad}ll@{}}
+\hline
+$S$&funded&$S$&funded&$S$&funded\\
+\hline
+$r_0x_1r_8$&$r_2r_4r_6$&$x_1x_2r_5$&$r_4r_8r_{10}$&$y_0y_1$&$r_0r_1r_2r_3$\\
+$r_0x_1r_9$&$r_4r_6r_{12}$&$x_1x_2r_6$&$r_4r_7r_9$&$x_1r_4y_1$&$r_0r_2r_6$\\
+$r_0x_2r_7$&$r_3r_4r_5$&$x_1x_2r_{11}$&$r_4r_9r_{10}$&$x_2r_4y_0$&$r_0r_3r_5$\\
+$r_0x_2r_{10}$&$r_4r_5r_{11}$&$x_1x_2r_{12}$&$r_4r_9r_{10}$&$r_0x_1r_1r_4$&$r_2r_6$\\
+$x_1x_2r_2$&$r_4r_8r_{10}$&&&$r_0x_1r_1y_1$&$r_2r_6$\\
+$x_1x_2r_3$&$r_4r_7r_9$&&&$r_0x_2r_1y_0$&$r_3r_5$\\
+\hline
+\end{tabular}
+\caption{Sixteen sets $S$ that are blocked after voter $i$ has added $X$, each with a set funded by voters who miss $S$.}\label{tab:blocked}
+\end{table}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:Fsome}]
+Proposition~\ref{prop:P35} is a failure with $(s,k)=(3,5)$. By Lemma~\ref{lem:seat} a failure at $(s,k)$ gives failures at $(s,k+1)$ and at $(s+1,k+1)$. These steps reach every $(s,k)$ with $3\le s\le k-2$.
+\end{proof}
+
+\section{Persistent committees: at most five seats}\label{sec:persist}
+
+As in Section~\ref{sec:free}, $q=\lceil n/k\rceil$. We put $\delta=kq-n\ge0$.
+
+\subsection{The persistence rule}
+
+\begin{definition}\label{def:persist}
+Let $E$ be a profile and $V$ a committee. A \emph{step} at $V$ is the change from $E$ to $E_{i+X}$ for a voter $i$ and a set $X\subseteq V$; the set $X$ is the \emph{label} of the step. The step is \emph{legal} if $X$ is not free at $E_{i+X}$. The committee $V$ is \emph{persistent} at $E$ if $V$ has JR at $E$ and $I(G)\subseteq V$ for every profile $G$ that is reached from $E$ by a finite sequence of legal steps at $V$, including $G=E$. The rule $\PP$ elects the members of $\FF(E)$ and the persistent committees at $E$.
+\end{definition}
+
+A step that adds a new approval enlarges some ballot by members of $V$, so at most $nk$ steps of a sequence change the profile. Hence $\PP(E)$ is found by a finite search. The rule $\PP$ is anonymous and neutral, and it can have several winners. Since $\FF(E)\subseteq\PP(E)\subseteq\FF^{+}(E)$, it has non-empty outputs and JR and satisfies clause \clall{} for all $k$, $m$ and $n$ by Theorem~\ref{thm:Fall}.
+
+\begin{proposition}\label{prop:star}
+Let $k$ be given and suppose that the following condition holds for all $n$ and $m>k$.
+\begin{equation}\label{eq:star}
+\parbox{0.8\textwidth}{For every profile $E$ and every maximal free set $M$ at $E$ with $|M|<k$ there is a persistent committee at $E$ that contains $M$.}
+\end{equation}
+Then $\PP$ satisfies the overlapping axiom for this $k$, all $m>k$ and all $n$.
+\end{proposition}
+\begin{proof}
+Let $X\subseteq V\in\PP(E)$ and $E'=E_{i+X}$. Suppose first that $X$ is free at $E'$. Let $M\supseteq X$ be a maximal free set at $E'$. If $|M|=k$, then $M\in\FF(E')$. If $|M|<k$, then by \eqref{eq:star} some persistent committee at $E'$ contains $M$. In both cases $X$ is contained in a member of $\PP(E')$.
+
+Suppose that $X$ is not free at $E'$. Then $V\notin\FF(E)$. Otherwise $X$ would be free at $E$; for $\emptyset\ne S\subseteq X$ voter $i$ is not in $\out_{E'}(S)$, so $\out_{E'}(S)\subseteq\out_E(S)$ with the same ballots, and $S$ is not blocked at $E'$; so $X$ would be free at $E'$. Hence $V$ is persistent at $E$, and the step from $E$ to $E'$ is legal. The committee $V$ has JR at $E'$, since the new approvals are for members of $V$. Every sequence of legal steps at $V$ that starts at $E'$ extends the step from $E$ to $E'$ to such a sequence from $E$. So $V$ is persistent at $E'$.
+\end{proof}
+
+Theorem~\ref{thm:C} follows from Proposition~\ref{prop:star} if \eqref{eq:star} holds for $k\le5$. This is the content of the rest of this section. For $k\ge6$ condition \eqref{eq:star} fails (Theorem~\ref{thm:starfails}).
+
+\subsection{Tools}\label{sec:tools}
+
+A non-empty set $S$ is \emph{ill} at $E$ if $|\out_E(S)|\ge(k+1-|S|)q$. This is the same as
+\[
+|N_E(S)|\le(|S|-1)q-\delta .
+\]
+Every non-empty blocked set is ill. If ballots only grow from $E$ to $G$, then a set that is ill at $G$ is ill at $E$. A set $\{t\}$ is ill if and only if $\delta=0$, that is $n=kq$, and $t$ has no supporter.
+
+Let $E_0,E_1,\dots,E_r$ be a sequence of profiles in which $E_h$ arises from $E_{h-1}$ by a legal step at $V$, and let $X_h$ be the label of this step.
+\begin{itemize}
+\item[(S1)] If $B\subseteq V$ is blocked at $E_h$ and meets $X_h$, then $B$ is blocked at $E_{h-1}$. Indeed, the voter of the step is not in $\out_{E_h}(B)$, and the voters in $\out_{E_h}(B)$ have the same ballots at $E_{h-1}$.
+\item[(S2)] $X_h$ contains a set $O_h$ that is blocked at $E_h$, and $O_h$ is blocked at $E_{h-1}$ as well by (S1).
+\end{itemize}
+If $M$ is a maximal free set at $E_0$ with $|M|<k$, then $\nu(\out_{E_0}(M))=0$ by Lemma~\ref{lem:ext}. So every committee that contains $M$ has JR at $E_0$.
+
+\begin{lemma}\label{lem:main}
+Let $M$ be a maximal free set at $E_0$ with $|M|<k$, let $V\supseteq M$ be a committee and $z\in C\setminus V$.
+\begin{enumerate}
+\item[\textup{(a)}] There is a set $T\subsetneq M$ such that $T\cup\{z\}$ is blocked at $E_0$. For every such $T$ fewer than $q$ supporters of $z$ miss $T$ at $E_0$.
+\item[\textup{(b)}] Let $E_r$ be reached from $E_0$ by legal steps at $V$ and let $z\in I(E_r)$. Then for every $T$ as in \textup{(a)} there is a non-empty set $S\subsetneq T$ that is ill at $E_0$ and disjoint from some label $X_h$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $\out_h$ for $\out_{E_h}$. (a) The set $M\cup\{z\}$ is not free at $E_0$ and $M$ is. So there is $T\subseteq M$ with $T\cup\{z\}$ blocked, and a set $Z$ with $|Z|=k-|T|$ funded by $\out_0(T\cup\{z\})$. If $T=M$, then $Z\ne\emptyset$ would be funded by $\out_0(M)$. So $T\ne M$. If $q$ supporters of $z$ were in $\out_0(T)$, then $Z\cup\{z\}$ would be funded by $\out_0(T)$, since the payers of $Z$ do not approve $z$. This set has $k+1-|T|$ elements, so $T$ would be blocked. But $T$ is a subset of $M$.
+
+(b) Let $Z$ be as in (a). By Lemma~\ref{lem:ext} $T\cup Z$ is free at $E_0$, and it has $k$ elements. It does not contain $z$, so it is not in $\FF(E_r)$. Let $R$ be a minimal subset of $T\cup Z$ that is blocked at $E_r$, and let $D$ be funded by $\out_r(R)$ with $|D|=k+1-|R|$. For $s\in R$ the set $(R\setminus\{s\})\cup D$ is in $\FF(E_r)$ by Lemma~\ref{lem:ext}, so it contains $z$. As $z\notin R$, we have $z\in D$. Let $S=R\cap T$ and $S_2=R\setminus T\subseteq Z$.
+
+The set $S$ is not empty. Otherwise $R\subseteq Z$ is funded at $E_0$, hence at $E_r$, and it would be free at $E_r$.
+
+We have $S\ne T$. Otherwise the $q$ payers of $z$ in $D$ are in $\out_r(T)\subseteq\out_0(T)$. As $z\notin V$, they approve $z$ at $E_0$ already. This contradicts (a).
+
+The set $S$ is ill at $E_0$. Indeed, $\out_r(R)$ and the set of the payers of $S_2$ in the funding of $Z$ are disjoint subsets of $\out_0(S)$. So $|\out_0(S)|\ge(k+1-|R|)q+|S_2|q=(k+1-|S|)q$.
+
+Suppose that every label meets $S$. Then the voters in $\out_r(R)\subseteq\out_r(S)$ have their ballots of $E_0$. So $D$ is funded by $\out_0(R)$, and $R$ is blocked at $E_0$. But $T\cup Z$ is free at $E_0$. So some label is disjoint from $S$.
+\end{proof}
+
+In the situation of Lemma~\ref{lem:main} we call $V$ \emph{safe} if for no $z\in C\setminus V$ and no profile $E_r$ reached by legal steps at $V$ we have $z\in I(E_r)$. As $V$ has JR at $E_0$, a safe committee is persistent at $E_0$.
+
+\begin{corollary}\label{cor:small}
+If $|M|\le2$, or if for every $z\in C\setminus V$ some set $T$ as in Lemma~\ref{lem:main}\textup{(a)} has no non-empty proper subset that is ill at $E_0$, then $V$ is safe.
+\end{corollary}
+\begin{proof}
+The second condition is Lemma~\ref{lem:main}(b). If $|M|\le2$, then $|T|\le1$, and $T$ has no non-empty proper subset.
+\end{proof}
+
+\begin{lemma}\label{lem:nosupp}
+Let $M$ be a maximal free set at $E_0$ and let $t\in M$ have no supporter at $E_0$. If $O$ is blocked at $E_0$ and $t\notin O$, then $O$ has at least two members outside $M$. In particular, if $T\subseteq M$, $z\notin M$ and $T\cup\{z\}$ is blocked at $E_0$, then $t\in T$.
+\end{lemma}
+\begin{proof}
+Let $O$ be blocked with $t\notin O$. It is not contained in $M$. Suppose that $y$ is its only member outside $M$. The set $O'=(O\setminus\{y\})\cup\{t\}\subseteq M$ has $|O'|=|O|$ and $\out_0(O')=\out_0(O\setminus\{y\})\supseteq\out_0(O)$. So $O'$ is blocked, although $M$ is free.
+\end{proof}
+
+\subsection{Five seats}
+
+\begin{theorem}\label{thm:five}
+Condition \eqref{eq:star} holds for $k=5$.
+\end{theorem}
+
+Let $k=5$, and let $M$ be a maximal free set at $E_0$ with $|M|\le4$. If $|M|\le2$, then every committee $V\supseteq M$ is persistent by Corollary~\ref{cor:small}. The remaining cases are $|M|=3$ (Case~B) and $|M|=4$ (Cases~C and~D). A set $T$ as in Lemma~\ref{lem:main}(a) has at most $|M|-1$ members. All statements on supporters, funding and payers without a profile refer to $E_0$.
+
+\paragraph{Case B: $|M|=3$.} Here $|T|\le2$, so a non-empty proper ill subset of $T$ is a set $\{t\}$ where $t$ has no supporter and $n=5q$. If $n<5q$ or if every member of $M$ has a supporter, then every $V\supseteq M$ is safe by Corollary~\ref{cor:small}. So let $n=5q$ and $M=\{t,m_1,m_2\}$, where $t$ has no supporter.
+
+\emph{Step B1.} Let $z\notin M$. By Lemma~\ref{lem:nosupp} a set $T$ as in Lemma~\ref{lem:main}(a) contains $t$, so it is $\{t\}$, $\{t,m_1\}$ or $\{t,m_2\}$. If $z$ has at least $q$ supporters, then $T\ne\{t\}$, because fewer than $q$ supporters of $z$ miss $T$. If some $q$ supporters of $z$ do not approve $m_1$, then $T=\{t,m_2\}$ by the same reason, and the same holds with $m_1$ and $m_2$ exchanged. For $z$ with at least $q$ supporters we fix such a set and call it $T_z$.
+
+\emph{Step B2.} Let $z\notin M$. A set $Z$ as in the proof of Lemma~\ref{lem:main}(a) has $5-|T|$ members, none of them in $T$, and at most $3-|T|$ of them are in $M$. So some candidate $y\notin M$ is funded and has at least $q$ supporters. We name $m_1$ and $m_2$ so that $T_y=\{t,m_1\}$. As $T_y\cup\{y\}$ is blocked, there is a set of three candidates funded by voters who approve neither $m_1$ nor $y$. It contains neither $t$ nor $m_1$, so at least two of its members, $u_1$ and $u_2$, are outside $M$. Let $G(u_1)$ and $G(u_2)$ be the groups of their payers. The voters in $G(u_1)$ do not approve $m_1$, so $T_{u_1}=\{t,m_2\}$ by Step~B1. In the same way, from $u_1$ in place of $y$, we get candidates $e_1$ and $e_2$ outside $M$ with disjoint groups $G(e_1)$ and $G(e_2)$ of $q$ supporters who approve neither $m_2$ nor $u_1$. Since $\nu(\out(M))=0$, each of the four groups contains a supporter of a member of $M$. This member is $m_2$ for $G(u_1)$ and $G(u_2)$, and it is $m_1$ for $G(e_1)$ and $G(e_2)$. Let
+\[
+V=\{t,m_1,m_2,e_1,u_1\}.
+\]
+
+\emph{Step B3: if a non-empty set $B\subseteq\{m_1,m_2,e_1,u_1\}$ is ill at $E_0$, then $m_1,m_2\in B$.} We show $|N(B)|>(|B|-1)q$ for the other sets $B$. This is clear for $|B|=1$, since the four candidates have supporters. The groups $G(e_1)$ and $G(u_1)$ are disjoint, as $G(e_1)$ does not approve $u_1$.
+\begin{enumerate}
+\item[(i)] $|N(\{e_1,u_1\})|\ge2q$, because of $G(e_1)$ and $G(u_1)$.
+\item[(ii)] $|N(\{e_1,m_2\})|\ge q+1$ and $|N(\{u_1,m_1\})|\ge q+1$, as $G(e_1)$ does not approve $m_2$ and $G(u_1)$ does not approve $m_1$.
+\item[(iii)] $|N(\{e_1,m_1\})|\ge q+1$, because of $G(e_1)$ and the supporter of $m_1$ in $G(e_2)$. This supporter does not approve $u_1$, so it is not in $G(u_1)$ either, and $|N(\{e_1,u_1,m_1\})|\ge2q+1$.
+\item[(iv)] $|N(\{u_1,m_2\})|\ge q+1$, because of $G(u_1)$ and the supporter of $m_2$ in $G(u_2)$. This supporter is not in $G(e_1)$, which does not approve $m_2$, so $|N(\{e_1,u_1,m_2\})|\ge2q+1$.
+\end{enumerate}
+
+\emph{Step B4: in every sequence of legal steps at $V$, every subset $B$ of $V$ that is blocked at some $E_h$ contains $t$.} Suppose that $t\notin B$. The set $B$ is not empty and ill at $E_h$, hence at $E_0$, so $m_1,m_2\in B$ by Step~B3. A set $D$ of $6-|B|$ candidates is funded at $E_h$ by voters who miss $B$. These voters miss $M$ at $E_0$, since $t$ has no supporter there. A member of $D$ outside $V$ has only its supporters from $E_0$. As $\nu(\out_{E_0}(M))=0$, there is no such member. So $D\subseteq V\setminus B$, but $V\setminus B$ has only $5-|B|$ members.
+
+\emph{Step B5.} By (S2) and Step~B4 every label contains $t$. Let $z\in C\setminus V$ and let $T$ be as in Lemma~\ref{lem:main}(a). By Step~B1 the only non-empty proper subset of $T$ that can be ill at $E_0$ is $\{t\}$, as $m_1$ and $m_2$ have supporters. No label is disjoint from $\{t\}$. So $z\notin I(E_r)$ by Lemma~\ref{lem:main}(b). Hence $V$ is safe.
+
+\paragraph{Case C: $|M|=4$, and for some $y\notin M$ every $T\subseteq M$ for which $T\cup\{y\}$ is blocked at $E_0$ has $|T|\ge3$.} We show that $V=M\cup\{y\}$ is safe.
+
+\emph{Step C1: a non-empty subset of $V$ that is disjoint from a set $O\subseteq V$ blocked at $E_0$ is not ill at $E_0$.} As $M$ is free, $y\in O$, and $O$ has at least four members by assumption. As $\nu(\out(M))=0$, the set $V$ itself is not blocked. So $V\setminus O=\{t\}$ with $t\in M$. By Lemma~\ref{lem:nosupp} $t$ has a supporter, so $\{t\}$ is not ill.
+
+\emph{Step C2: in every sequence of legal steps at $V$, every subset $B$ of $V$ that is blocked at some $E_h$ is blocked at $E_0$.} We use induction on $h$. If $B$ meets $X_h$, then $B$ is blocked at $E_{h-1}$ by (S1). Otherwise $B$ is disjoint from the set $O_h\subseteq X_h$ from (S2), which is blocked at $E_{h-1}$ and hence at $E_0$. As $B$ is not empty and ill at $E_0$, this contradicts Step~C1.
+
+So every label contains a set that is blocked at $E_0$, and by Step~C1 it meets every non-empty subset of $M$ that is ill at $E_0$. By Lemma~\ref{lem:main}(b) $V$ is safe.
+
+\paragraph{Case D: $|M|=4$, and for every $z\notin M$ there is a set $T_z\subseteq M$ with $|T_z|\le2$ for which $T_z\cup\{z\}$ is blocked at $E_0$.} We show that $V=M\cup\{y\}$ is safe for every $y\notin M$. In this case we write $k$ for $5$, because the argument is used again for $k=4$ in the proof of Proposition~\ref{prop:four}. Let $N_0$ be the set of the members of $M$ without a supporter at $E_0$. A non-empty proper ill subset of $T_z$ is a set $\{t\}$ with $t\in N_0$, and $n=kq$. If $n<kq$ or $N_0=\emptyset$, then $V$ is safe by Corollary~\ref{cor:small}. Let $n=kq$ and $N_0\ne\emptyset$. By Lemma~\ref{lem:main}(b) it suffices to show that every label contains $N_0$. By (S2) this follows from Step~D2.
+
+\emph{Step D1.} Every subset of $V$ that is blocked at $E_0$ contains $N_0\cup\{y\}$. It contains $y$, as $M$ is free, and it contains $N_0$ by Lemma~\ref{lem:nosupp}.
+
+\emph{Step D2: in every sequence of legal steps at $V$, every subset of $V$ that is blocked at some $E_h$ contains $N_0\cup\{y\}$.} Suppose not. Take the least $h$ for which some $B\subseteq V$ is blocked at $E_h$ and does not contain $N_0\cup\{y\}$. Then $h\ge1$ by Step~D1, and $B$ is disjoint from $X_h$ by (S1). For every $l\le h$ the set $O_l\subseteq X_l$ from (S2) is blocked at $E_{l-1}$, so by the choice of $h$ we have $N_0\cup\{y\}\subseteq O_l\subseteq X_l$. In particular $B\subseteq M\setminus N_0$. The set $B$ is not empty, and it is ill at $E_0$. It has at least two elements, since a single ill candidate is in $N_0$.
+
+Let $O=O_h$ and $t\in N_0$, and let $D$ be a set of $k+1-|B|$ candidates that is funded at $E_h$ by voters who miss $B$. The set $O$ is ill at $E_h$ by (S2), so at most $(|O|-1)q$ voters approve a member of $O$ at $E_h$. Hence $|D\cap O|\le|O|-1$.
+\begin{itemize}
+\item Let $|D\cap O|=|O|-1$. Then all voters who approve a member of $O$ at $E_h$ pay for $D\cap O$. So the payers of $D\setminus O$ miss $B\cup O$ at $E_h$. They have not changed their ballots, as $t\in O$ is in every label $X_l$, $l\le h$. So $D\setminus O$ is funded at $E_0$ by voters who miss $B\cup(O\setminus\{y\})$. The sets $D\setminus O$ and $B\cup(O\setminus\{y\})$ have $k+2-|B|-|O|$ and $|B|+|O|-1$ members, together $k+1$. So $B\cup(O\setminus\{y\})$ is blocked at $E_0$, but it is contained in $M$.
+\item Let $|D\cap O|\le|O|-2$. As $V\setminus(B\cup O)$ has $k-|B|-|O|$ members, at least three members of $D$ are outside $V$. They have only their supporters from $E_0$. So they are funded at $E_0$ by $\out_{E_0}(B)=\out_{E_0}(B\cup\{t\})$. As $|B\cup\{t\}|+3\ge6\ge k+1$, the set $B\cup\{t\}$ is blocked at $E_0$, but it is contained in $M$.
+\end{itemize}
+Both cases are impossible.
+
+Cases~C and~D cover $|M|=4$. This proves Theorem~\ref{thm:five}.\hfill$\qed$
+
+\subsection{At most four seats}
+
+\begin{proposition}\label{prop:four}
+Condition \eqref{eq:star} holds for every $k\le4$; every committee that contains $M$ is persistent.
+\end{proposition}
+\begin{proof}
+If $|M|\le2$, this is Corollary~\ref{cor:small}. The case $k=4$, $|M|=3$ is left. By Lemma~\ref{lem:main}(a) there is for every $z\notin M$ a set $T_z\subseteq M$ with $|T_z|\le2$ for which $T_z\cup\{z\}$ is blocked at $E_0$. So the argument of Case~D applies with $k=4$. Besides these sets $T_z$ it uses only that $|M|=k-1$ and that $k\le5$, and it shows that $M\cup\{y\}$ is safe for every $y\notin M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+$\PP$ is anonymous and neutral and has non-empty outputs and JR, as noted after Definition~\ref{def:persist}, and it satisfies the overlapping axiom by Proposition~\ref{prop:star}, Theorem~\ref{thm:five} and Proposition~\ref{prop:four}.
+\end{proof}
+
+\section{Limits}\label{sec:limits}
+
+\subsection{Rules between the free-set rule and its closure}
+
+Let $P_{55}$ be the following profile for $k=5$ with $n=55$ voters, $q=11$, and the same $17$ candidates as in Table~\ref{tab:P35}.
+\begin{center}\small
+\begin{tabular}{@{}rl@{\quad}rl@{\quad}rl@{\quad}rl@{\quad}rl@{}}
+\hline
+no.&ballot&no.&ballot&no.&ballot&no.&ballot&no.&ballot\\
+\hline
+5&$r_0r_7r_{10}$&4&$r_2r_5r_9$&4&$r_3r_6r_{11}$&1&$r_5x_1y_1$&1&$r_6r_{10}y_0$\\
+5&$r_0r_8r_9$&3&$r_2r_5r_{12}$&2&$r_3r_8r_{11}r_{12}$&1&$r_5r_6$&1&$r_7r_8y_0y_1$\\
+8&$r_1r_4$&3&$r_2r_7r_{11}r_{12}$&1&$r_3r_{11}x_1$&1&$r_5r_9y_1$&1&$r_7r_8r_{11}r_{12}$\\
+1&$r_1r_8r_9$&1&$r_2r_{12}x_2$&1&$r_4y_0y_1$&1&$r_5r_{12}$&1&$r_0r_1r_7r_8$\\
+1&$r_1r_{10}$&4&$r_3r_6r_{10}$&2&$r_4$&1&$r_6x_2y_0$&1&$\emptyset$ (voter $i$)\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{lemma}[computed]\label{lem:P55}
+Let $E=P_{55}$, $X=\{r_0,x_1,x_2\}$ and $E'=E_{i+X}$. Then $X\cup\{y_0,y_1\}\in\FF(E)$. Of the $91$ committees that contain $X$, exactly $46$ are in $\FF^{*}(E')$. For each of these $46$ committees $V$ there is a voter $j$ whose ballot is disjoint from $V$ such that $V\notin\FF^{*}(E'_{j+V})$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(a)}]
+Let $k=5$ and let $f$ be a rule between $\FF$ and $\FF^{*}$ that satisfies clause \clsome{} of the disjoint axiom. Take $E$, $X$ and $E'$ from Lemma~\ref{lem:P55}. The set $X$ is contained in a member of $\FF(E)\subseteq f(E)$, and voter $i$ has the empty ballot at $E$. So some $V\in f(E')\subseteq\FF^{*}(E')$ contains $X$. Let $j$ be the voter for $V$ from Lemma~\ref{lem:P55} and $G=E'_{j+V}$. By clause \clsome{} for the added set $V$, some member of $f(G)$ contains $V$. It has $k$ elements, so it is $V$. But $V\notin\FF^{*}(G)$, a contradiction.
+
+For $k>5$ we use Lemma~\ref{lem:seat} repeatedly. If $f$ is a rule for $k+1$ seats between $\FF$ and $\FF^{*}$, then on the profiles $\hat E$ all its winners contain $z$, and $E\mapsto\{V:V\cup\{z\}\in f(\hat E)\}$ is a rule for $k$ seats between $\FF$ and $\FF^{*}$ that inherits clause \clsome{} from $f$. (Only profiles with $n=55$ and $q=11$, enlarged by the lemma, are used.) The overlapping axiom implies the disjoint one, so the statement holds for both.
+\end{proof}
+
+For the overlapping axiom alone the profile of Table~\ref{tab:P35} suffices. There also $46$ of the $91$ committees are in $\FF^{*}(E')$, and each of them is excluded by a voter $j$ as in Lemma~\ref{lem:P55}; for $6$ of them the ballot of $j$ must meet $V$.
+
+\subsection{Kill tables}\label{sec:kill}
+
+The other limits use profiles in which we can prescribe which candidates lose their funding when a set of other candidates is elected.
+
+Let $H$ be a finite set of \emph{small} candidates and $B$ a set of $b\ge1$ \emph{big} candidates, $C=H\cup B$, and let $s\ge2$ and $k=b+s<|C|$. A \emph{kill table} is a map $\kappa$ from the subsets of $H$ to the subsets of $B$ that is monotone, $S\subseteq S'\Rightarrow\kappa(S)\subseteq\kappa(S')$, with $\kappa(\emptyset)=\emptyset$. For $l\in B$ let $F_{l,1},\dots,F_{l,r(l)}$ be the maximal sets $F\subseteq H$ with $l\notin\kappa(F)$, and let $\rho=\sum_l r(l)$. For a group size $q$ and $n$ voters with $q=\lceil n/k\rceil$ the profile $E(\kappa)$ consists of
+\begin{itemize}
+\item $q-1$ voters with ballot $\{l\}$ for each $l\in B$,
+\item one voter with ballot $\{l\}\cup(H\setminus F_{l,u})$ for each $l\in B$ and $1\le u\le r(l)$,
+\item empty ballots for the remaining voters.
+\end{itemize}
+We assume that every small candidate has at most $q-1$ supporters, and that
+\begin{equation}\label{eq:room}
+b(q-1)+\rho+hq\le n ,
+\end{equation}
+where $h$ is the number of groups that we use below. For given $\kappa$ and $h\le s-1$ both conditions hold if $n=kq$ and $q$ is large enough. A \emph{group} consists of $q$ voters with empty ballots who all add the same set $Y$, the \emph{label} of the group.
+
+\begin{lemma}\label{lem:kill}
+Let $E=E(\kappa)$.
+\begin{enumerate}
+\item[\textup{(a)}] For $S\subseteq H$ and $D\subseteq B$ we have $g_E(S\cup D)=|S|+b-|\kappa(S)\setminus D|$. So $T_1\cup T_2$ with $T_1\subseteq H$ and $T_2\subseteq B$ is free at $E$ if and only if $|S|\le s+|\kappa(S)\setminus T_2|$ for all $S\subseteq T_1$.
+\item[\textup{(b)}] Suppose that some groups have added labels, that $S\subseteq H$ is disjoint from the labels of $h'$ of these groups, and that these $h'$ groups can be given different small candidates from their labels. Then $g(S)\ge|S|+b-|\kappa(S)|+h'$ at the resulting profile.
+\item[\textup{(c)}] Let $G$ arise from $E$ by any labels, let $W\in\FF(G)$ and $z\in B\setminus W$. Then $z\in\kappa(W\cap H)$.
+\item[\textup{(d)}] Let $Y$ be contained in a committee $V$, and suppose that $Y$ contains a set that is blocked before a group adds $Y$. Then all $q$ steps in which the voters of the group add $Y$ one after the other are legal steps at $V$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A set $S\subseteq H$ is missed by $q-1+|\{u:S\subseteq F_{l,u}\}|$ supporters of $l\in B$. This number is at least $q$ if and only if $l\notin\kappa(S)$, by the monotonicity of $\kappa$. No voter approves two big candidates, and small candidates are never funded at $E$. So the big candidates that are funded by $\out_E(S\cup D)$ are those outside $\kappa(S)\cup D$, and they are funded together. This gives the formula in (a), and the second statement follows, since for given $S$ the largest value for $D\subseteq T_2$ is attained at $D=T_2$.
+
+(b) The big candidates outside $\kappa(S)$ are funded by voters who miss $S$ and are in no group. Each of the $h'$ groups misses $S$ and can pay for one small candidate of its label.
+
+(c) Otherwise $q$ supporters of $z$ with nonempty ballots at $E$ miss $W$. Then $g_G(W)\ge k+1$, against $W\in\FF(G)$.
+
+(d) The blocked set is not empty. A voter with an empty ballot is not needed to fund anything, so the set stays blocked when such a voter adds $Y$. So $Y$ is not free after any of the $q$ steps.
+\end{proof}
+
+By Lemma~\ref{lem:seat} one more seat, one more candidate $c$ and $q$ voters with ballot $\{c\}$ change blocked sets, free sets and $I$ only by adding $c$, also after labels in the old candidates have been added.
+
+\subsection{Condition \texorpdfstring{\eqref{eq:star}}{(*)} fails from six seats on}
+
+\begin{theorem}\label{thm:starfails}
+For every $k\ge6$ there are a profile $E$ with $m=2k-3$ and a maximal free set $M$ at $E$ with $|M|=k-1$ such that no persistent committee contains $M$. So \eqref{eq:star} holds if and only if $k\le5$. For $k=6$ there is such a profile with $n=60$.
+\end{theorem}
+\begin{proof}
+Let $s=2$, $H=M=\{1,\dots,k-1\}$ and $b=k-2$. Call the big candidates $z_1,z_2$ and $c_4,\dots,c_{k-1}$. We colour the $3$-subsets of $M$ with big candidates: $T_1=\{1,2,3\}$ gets $z_1$, $T_2=\{3,4,5\}$ gets $z_2$, and every other triple $T$ gets $c_{\max T}$. Let $\kappa(S)$ be the set of the colours of the triples contained in $S$.
+
+\emph{$|\kappa(S)|\ge|S|-2$ for all $S\subseteq M$.} Let $e_1<e_2<\cdots$ be the elements of $S$. For $u\ge4$ at least three triples in $S$ have the largest element $e_u$. None of them is $T_1$ and at most one is $T_2$. So $c_{e_u}\in\kappa(S)$. The colour of $\{e_1,e_2,e_3\}$ is $z_1$, $z_2$ or $c_{e_3}$, and it differs from $c_{e_u}$ for $u\ge4$. This gives the bound.
+
+So $M$ is free at $E(\kappa)$ by Lemma~\ref{lem:kill}(a). For every $p\in B$ there are a triple $S_p$ of colour $p$ and $z\in\{z_1,z_2\}\setminus\{p\}$, with triple $T_z$, such that $|S_p\cap T_z|\le1$: take $S_{z_1}=T_1$ and $z=z_2$; $S_{z_2}=T_2$ and $z=z_1$; $S_{c_u}=\{1,2,u\}$ and $z=z_2$. Here $T_{z_1}=T_1$ and $T_{z_2}=T_2$. We have $g_E(S_p\cup\{p\})=3+b=k+1$, since $\kappa(S_p)=\{p\}$. So $S_p\cup\{p\}$ is blocked, $M$ is a maximal free set, and the committees containing $M$ are the sets $V=M\cup\{p\}$ with $p\in B$.
+
+Let $V=M\cup\{p\}$, let $z$ be as above, and let one group add $Y=S_p\cup\{p\}$. By Lemma~\ref{lem:kill}(d) these are legal steps at $V$. Let $G$ be the resulting profile, and suppose that some $W\in\FF(G)$ does not contain $z$. By Lemma~\ref{lem:kill}(c) $z\in\kappa(W\cap H)$. As $T_z$ is the only triple of colour $z$, we get $T_z\subseteq W$. Let $S\subseteq T_z\setminus S_p$ with $|S|=2$. Then $\kappa(S)=\emptyset$ and $S\cap Y=\emptyset$, so $g_G(S)\ge2+b+1=k+1$ by Lemma~\ref{lem:kill}(b). So $S\subseteq W$ is blocked, a contradiction. Hence $z\in I(G)\setminus V$, and $V$ is not persistent.
+
+With Theorem~\ref{thm:five} and Proposition~\ref{prop:four} this gives the second statement. For $k=6$ and $q=10$ the profile has, besides $9$ ballots $\{l\}$ for each $l\in\{z_1,z_2,c_4,c_5\}$ and $10$ empty ballots, the $14$ ballots
+\begin{center}
+\begin{tabular}{@{}l@{}}
+$1z_1$, $2z_1$, $3z_1$, $3z_2$, $4z_2$, $5z_2$, $12c_4$, $13c_4$, $23c_4$, $4c_4$, $12c_5$, $134c_5$, $234c_5$, $5c_5$.
+\end{tabular}
+\end{center}
+Every small candidate has at most $6$ supporters, and \eqref{eq:room} holds with $h=1$ and $n=4\cdot9+14+10=60$.
+\end{proof}
+
+We do not claim that $60$ is the least number of voters. Theorem~\ref{thm:starfails} shows that the proof of Theorem~\ref{thm:C} does not extend to six seats. The rule itself fails later.
+
+\begin{theorem}[with a computed table]\label{thm:Pfails}
+For every $k\ge10$ the rule $\PP$ violates clause \clsome{} of the overlapping axiom and of the disjoint axiom, for some $m$ and $n$.
+\end{theorem}
+\begin{proof}
+Let first $k=10$, $s=3$, $b=7$, $X=\{1,\dots,7\}$, $Q=\{y_1,y_2,y_3\}$ and $H=X\cup Q$, so $m=17$. We use a kill table $\kappa$ of the following form. $\kappa(S)=\emptyset$ for $|S|\le3$. For $4\le|S|\le6$ and $|S\cap Q|\le1$ the value $\kappa(S)$ is given by a list with $154$ entries, which does not depend on which member of $Q$ is in $S$. If $|S|=4$ and $|S\cap Q|=2$, then $\kappa(S)=\{l_0\}$ for one fixed $l_0\in B$. In all other cases $\kappa(S)=B$. The list is part of the supplementary material. By computation the table has the following properties: it is monotone; $|\kappa(S)|\ge|S|-3$ for all $S\subseteq H$; and
+\begin{equation}\label{eq:T}
+\parbox{0.86\textwidth}{for every $P\subseteq B$ with $1\le|P|\le3$ there are $p\in P$, a set $A\subseteq X$ with $|A|=4$ and $\kappa(A)=\{p\}$, and $z\in B\setminus P$ such that $z\notin\kappa(S)$ for all $S\subseteq H$ with $|S\cap Q|\le1$, $4\le|S|\le6$ and $|S\setminus A|\le2$.}
+\end{equation}
+
+By Lemma~\ref{lem:kill}(a) $H\in\FF(E_0)$ for $E_0=E(\kappa)$. Let one group add $X$, and let $E_1$ be the result. If $\PP$ satisfied clause \clsome{} of the disjoint axiom, then, applied to one voter after the other, some $V\in\PP(E_1)$ would contain $X$. Let $V\supseteq X$ be a committee, $Q'=V\cap Q$ and $P=V\cap B$, so $|Q'|+|P|=3$.
+
+\emph{Case $P=\emptyset$.} Then $V=H$. Let $Y=Q$. We have $g_{E_1}(Q)\ge3+b+1=k+1$ by Lemma~\ref{lem:kill}(b), so $Q$ is blocked. Let a second group add $Y$, and let $G$ be the result. Let $z\in B\setminus\{l_0\}$, and suppose that $W\in\FF(G)$ does not contain $z$. The set $Q$ is blocked at $G$, so $|W\cap Q|\le2$. Three members of $X$ form a blocked set at $G$, since the second group misses them, $3+b+1=k+1$. So $|W\cap X|\le2$. By Lemma~\ref{lem:kill}(c) $z\in\kappa(W\cap H)$, so $|W\cap H|\ge4$. Hence $W\cap H$ has two members in $Q$ and two in $X$, and $\kappa(W\cap H)=\{l_0\}$, a contradiction. So $z\in I(G)\setminus V$.
+
+\emph{Case $P\ne\emptyset$.} Take $p$, $A$ and $z$ from \eqref{eq:T} and let $Y=A\cup\{p\}\subseteq V$. We have $g_{E_1}(Y)\ge5+b-1=k+1$, so $Y$ is blocked. Let a second group add $Y$, and let $G$ be the result. Suppose that $W\in\FF(G)$ does not contain $z$. Two members of $Q$ form a blocked set at $G$, since both groups miss them and $2+b+2=k+1$. Three members of $H\setminus A$ form a blocked set, since the second group misses them. So $|W\cap Q|\le1$ and $|(W\cap H)\setminus A|\le2$, hence $|W\cap H|\le6$. By Lemma~\ref{lem:kill}(c) $z\in\kappa(W\cap H)$, so $|W\cap H|\ge4$. This contradicts \eqref{eq:T}. So $z\in I(G)\setminus V$.
+
+In both cases $V$ contains a set that is blocked at $E_1$, so $V\notin\FF(E_1)$, and by Lemma~\ref{lem:kill}(d) $V$ is not persistent. So no member of $\PP(E_1)$ contains $X$.
+
+For $k>10$ add $k-10$ seats, candidates and groups of $q$ single-candidate ballots as in Lemma~\ref{lem:seat}. All members of $\PP(E_1)$ contain the new candidates, because these are in $I(E_1)$, and the argument above applies to the rest of the committee with the same labels.
+\end{proof}
+
+For $k=10$ the conditions on $q$ hold for $q=680$ and $n=6800$. For $6\le k\le9$ we do not know whether $\PP$ satisfies clause \clsome{} for all $m$ and $n$.
+
+\subsection{No rule between the free-set rule and \texorpdfstring{$\FF^{+}$}{F+} for \texorpdfstring{$k\ge27$}{k at least 27}}\label{sec:k27}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(b)}]
+Let first $k=27$, $s=8$ and $b=19$. The small candidates are $H=X\cup Q$ with $X=\mathbb Z_{19}$ and $|Q|=8$, and we write $B=\{\beta_a:a\in\mathbb Z_{19}\}$ for the big candidates. So $m=46$. Let
+\[
+D_a=a+\{1,4,5,6,7,9,11,16,17\}\subseteq\mathbb Z_{19},\qquad a\in\mathbb Z_{19},
+\]
+be the translates of the set of non-zero squares modulo $19$. These are $19$ sets with $9$ elements, and any two of them meet in exactly $4$ elements. Let $N_a=\{\beta_a,\beta_{a+1},\beta_{a+2}\}$. The kill table is defined as follows for $S\subseteq H$.
+\begin{enumerate}
+\item[(I)] If $|S|\le8$, then $\kappa(S)=\emptyset$.
+\item[(II)] If $|S|\ge9$, $|S\cap Q|\le1$ and $|S\setminus D_a|\le2$ for some $a$, then $\kappa(S)$ is $\{\beta_a\}$, $\{\beta_a,\beta_{a+1}\}$ or $N_a$ for $|S|=9$, $10$ or $11$.
+\item[(III)] If $|S|=9$ and $|S\cap Q|\in\{6,7\}$, then $\kappa(S)=\{\beta_0\}$. If $|S|=10$ and $|S\cap Q|=7$, then $\kappa(S)=\{\beta_0,\beta_1\}$.
+\item[(IV)] If $|S|=9$ and $|S\cap Q|=8$, then $\kappa(S)=\{\beta_2\}$. If $|S|=10$ and $|S\cap Q|=8$, then $\kappa(S)=\{\beta_0,\beta_2\}$.
+\item[(V)] In all other cases $\kappa(S)=B$.
+\end{enumerate}
+In (II) we have $|S|\le9+2=11$, and $a$ is unique, since $|S\setminus D_a|\le2$ and $|S\setminus D_{a'}|\le2$ imply $|D_a\cap D_{a'}|\ge|S|-4\ge5$. The table is monotone: a subset with $9$ or $10$ elements of a set of type (II) is of type (II) with the same $a$; the $9$-element subsets of a set of type (III) with $10$ elements are of type (III); those of a set of type (IV) with $10$ elements have $8$ or $7$ members in $Q$ and the values $\{\beta_2\}$ or $\{\beta_0\}$. Moreover $|\kappa(S)|\ge|S|-8$ for all $S\subseteq H$, as $|S|-8\le19$. So $H$, which has $27$ elements, is in $\FF(E_0)$ for $E_0=E(\kappa)$ by Lemma~\ref{lem:kill}(a). We take $q$ so large that every small candidate has at most $q-1$ supporters and \eqref{eq:room} holds with $h=7=s-1$ groups.
+
+Let $f$ be a rule between $\FF$ and $\FF^{+}$, and suppose that $f$ satisfies clause \clsome{} for sets added to an empty ballot. We have $H\in f(E_0)$. One group adds $X$, one voter after the other; let $E_1$ be the result. By clause \clsome{} some $V\in f(E_1)$ contains $X$. Let $P=V\cap B$. In both of the following cases we choose a set $Y\subseteq V$ and let six more groups add $Y$. Let $E_2$ be the result. By clause \clsome{} some $V_2\in f(E_2)$ contains $Y$.
+
+\emph{Case $P\ne\emptyset$.} Take $\beta_a\in P$ and $Y=D_a\cup\{\beta_a\}$.
+
+We claim that $B\setminus N_a\subseteq I(E_2)$. Let $z\in B\setminus N_a$ and suppose that $W\in\FF(E_2)$ does not contain $z$. Let $S=W\cap H$. By Lemma~\ref{lem:kill}(c) $z\in\kappa(S)$, so $|S|\ge9$. Two members of $Q$ form a blocked set at $E_2$: all seven groups miss them, the first group can pay for an element of $X\setminus D_a$ and the other six for elements of $D_a$, so Lemma~\ref{lem:kill}(b) gives $2+19+7=28=k+1$. Three members of $H\setminus D_a$ form a blocked set, since six groups miss them and $3+19+6=28$. So $|S\cap Q|\le1$ and $|S\setminus D_a|\le2$. Hence $S$ is of type (II) for $a$, and $\kappa(S)\subseteq N_a$, a contradiction.
+
+As $V_2\in\FF^{+}(E_2)$, it contains $B\setminus N_a$, and it contains $\beta_a$. Let $S=V_2\cap H\supseteq D_a$ and $J=B\setminus V_2\subseteq\{\beta_{a+1},\beta_{a+2}\}$. Then $|S|=27-19+|J|=8+|J|$, and $|S|\ge9$, so $|J|\in\{1,2\}$. We have $J\subseteq\kappa(S)$: otherwise some $l\in J$ has $q$ supporters who miss $S$ and whose only big candidate is $l$, so they miss $V_2$, against JR. If $|J|=1$, then $S=D_a$ and $\kappa(S)=\{\beta_a\}$, which does not contain $J$. If $|J|=2$, then $S=D_a\cup\{e\}$ and $\kappa(S)=\{\beta_a,\beta_{a+1}\}$, which does not contain $\beta_{a+2}$. This is a contradiction.
+
+\emph{Case $P=\emptyset$.} Then $V=H$. Take any $x_0\in X$ and $Y=Q\cup\{x_0\}$.
+
+We claim that $B\setminus\{\beta_0,\beta_1\}\subseteq I(E_2)$. Let $z$ be in this set and suppose that $W\in\FF(E_2)$ does not contain $z$. Let $S=W\cap H$, so $z\in\kappa(S)$ and $|S|\ge9$. The set $Q$ is blocked at $E_2$, since the first group misses it and $8+19+1=28$. Three members of $H\setminus Y$ form a blocked set, since six groups miss them. So $|S\cap Q|\le7$ and $|S\setminus Y|\le2$. As $|S|\le|S\cap Q|+1+2$, either $|S|=9$ and $|S\cap Q|\in\{6,7\}$, or $|S|=10$ and $|S\cap Q|=7$. So $S$ is of type (III) and $\kappa(S)\subseteq\{\beta_0,\beta_1\}$, a contradiction.
+
+As before, let $S=V_2\cap H\supseteq Y$ and $J=B\setminus V_2\subseteq\{\beta_0,\beta_1\}$. Then $|S|=8+|J|\ge9$ and $J\subseteq\kappa(S)$. If $|J|=1$, then $S=Y$ and $\kappa(S)=\{\beta_2\}$. If $|J|=2$, then $S=Q\cup\{x_0,e\}$ and $\kappa(S)=\{\beta_0,\beta_2\}$ does not contain $\beta_1$. This is a contradiction, and the theorem is proved for $k=27$.
+
+For $k>27$ we add $k-27$ candidates, each with $q$ new voters who approve only this candidate, and $k-27$ seats. By Lemma~\ref{lem:seat} blocked sets, free sets and $I$ are the old ones with the new candidates added. The members of $f(E_1)$ and $f(E_2)$ are in $\FF^{+}$, so they contain all new candidates, and the argument applies to their other $27$ members. We have $m=46+(k-27)=k+19$. All additions are made by voters with empty ballots, so the proof covers the disjoint axiom.
+\end{proof}
+
+The proof uses that $f(E)$ contains $\FF(E)$ only at $E_0$, and that $f(E)\subseteq\FF^{+}(E)$ only at $E_1$ and $E_2$.
+
+\subsection{A set that cannot be elected}
+
+Let $k\ge4$, $q\ge3$, $m\ge2k-1$ and $3q+2k-3\le n\le qk$. Put $w=k-2$. The candidates are $1,\dots,w$, further $r,v,y,z$ and $e_1,\dots,e_{w-1}$; these are $2k-1$, and all others have no supporters. We read $e_w$ as $e_1$. Let
+\[
+X=\{1,\dots,w,v\},\qquad V=X\cup\{r\},\qquad Y=\{v,y,z\},
+\]
+so $|X|=k-1$ and $|V|=k$. Table~\ref{tab:three} gives three profiles $F_0$, $F$ and $E$, which differ only in the ballots of three voters $j_1$, $j_2$ and $i$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l@{\qquad}l@{}}
+\hline
+\multicolumn{2}{@{}l}{Common ballots}\\
+\hline
+$q-2$ times&$\{v\}$\\
+$q-1$ times each&$\{y\}$ and $\{z\}$\\
+once each&$\{1,v\}$ and $\{1,v,e_1\}$\\
+twice&$\{r,v\}$\\
+once each, for $h=2,\dots,w$&$\{h,v,e_{h-1}\}$ and $\{h,v,e_h\}$\\
+$n-(3q+2k-3)$ times&$\emptyset$\\
+\hline
+\end{tabular}\qquad
+\begin{tabular}{@{}lccc@{}}
+\hline
+&$j_1$&$j_2$&$i$\\
+\hline
+$F_0$&$\{y\}$&$\{z\}$&$X$\\
+$F$&$Y$&$Y$&$X$\\
+$E$&$Y$&$Y$&$\emptyset$\\
+\hline
+\end{tabular}
+\caption{The profiles for Theorem~\ref{thm:D}(c), with $w=k-2$ and $e_w=e_1$.}\label{tab:three}
+\end{table}
+
+The number of voters is $(q-2)+2(q-1)+2(w+1)+3=3q+2k-3$ plus the empty ballots.
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(c)}]
+Let $q=\lceil n/k\rceil$ and $n\ge3q+2k-3$. Then $q\ge3$, since $n\ge2k+3q-3$ exceeds $qk$ for $q\le2$. So the profiles exist. Let $f$ be a rule with JR and both clauses of the overlapping axiom.
+
+\emph{Step 1: every committee $W$ with JR at $F_0$ contains $Y$.} The candidate $y$ has $q$ ballots $\{y\}$ and $z$ has $q$ ballots $\{z\}$, so $y,z\in W$. Suppose that $v\notin W$, and let $J=W\setminus\{y,z\}$, so $|J|=w$. We find $q$ supporters of $v$ who approve nothing in $W$, against JR. The $q-2$ voters $\{v\}$ are of this kind, and we need two more. If $r\notin J$, we take the two voters $\{r,v\}$. So let $r\in J$.
+
+The ballots $\{h,v,e_{h-1}\}$ and $\{h,v,e_h\}$ with $2\le h\le w$ correspond to the edges $he_{h-1}$ and $he_h$ of a cycle with the $2(w-1)$ vertices $2,\dots,w,e_1,\dots,e_{w-1}$ (a double edge for $w=2$). If $1\in J$, then at most $w-2$ vertices are in $J$. They meet at most $2(w-2)$ of the $2(w-1)$ edges, so at least two of the ballots miss $J$. If $1\notin J$, then the voter $\{1,v\}$ misses $J$, and we need one more. Suppose that all $2(w-1)$ edges meet $J$. Every vertex is on two edges, so $J\setminus\{r\}$ consists of $w-1$ vertices, and every edge has exactly one end in it. As the cycle is connected, $J\setminus\{r\}$ is $\{2,\dots,w\}$ or $\{e_1,\dots,e_{w-1}\}$. In the first case the voter $\{1,v,e_1\}$ misses $J$, and in the second case voter $i$ with the ballot $X$ does.
+
+\emph{Step 2: no winner of $f$ at $F$ contains $X$.} By Step~1 all winners at $F_0$ contain $Y$. First $j_1$ and then $j_2$ adds $Y$; this leads from $F_0$ to $F$. By clause \clall{} all winners at $F$ contain $Y$. As $|X\cup Y|=k+1$, none of them contains $X$.
+
+\emph{Step 3.} From $E$ to $F$ voter $i$ adds $X$. If a winner at $E$ contained $X$, then so would a winner at $F$ by clause \clsome{}, against Step~2.
+
+\emph{Step 4: $V$ is a winner of $\LL_q$ and of $\GG_q$ at $E$.} We first show that $V$ has JR at $E$ and that $\Lambda(E)\subseteq V$. The voters who miss $V$ at $E$ are those with ballots $\{y\}$, $\{z\}$ and $\emptyset$, so no candidate has $q$ supporters among them. For the second statement, note that at $E$ every candidate other than $v$, $y$, $z$ has at most two supporters, except that $e_1$ has three, with the ballots $\{1,v,e_1\}$, $\{2,v,e_1\}$ and $\{w,v,e_1\}$. So a funded set is contained in $Y\cup\{e_1\}$, and if it contains $e_1$, then $q=3$ and all three supporters pay for $e_1$.
+
+Suppose that some lock $L$ is not contained in $V$, and let $l=|L|\ge1$. For every $T\subseteq C\setminus L$ with $k+1-l$ members there is a pair $(T,D)$, and $|D|\ge l$. In each case we choose $T$ so that this is false.
+\begin{itemize}
+\item Let $v\notin L$. We take $T$ with $v\in T$. The voters who miss $v$ are the $q-1$ voters $\{y\}$, the $q-1$ voters $\{z\}$ and those with empty ballots. So $D=\emptyset$.
+\item Let $v\in L$ and $Y\not\subseteq L$, say $z\notin L$; the case $y\notin L$ is the same. We take $T$ with $z\in T$. The voters $j_1$ and $j_2$ do not miss $T$, so $y\notin D$ and $D\subseteq\{v,e_1\}$. This is too small if $l\ge3$. If $l=2$, then $L=\{v,c\}$ with $c\notin V$. So $1\notin L$, and as $|T|=k-1\ge3$, we can take $T$ with $1\in T$ as well. Then the voter $\{1,v,e_1\}$ does not miss $T$, so $e_1\notin D$.
+\item Let $Y\subsetneq L$. As $D\subseteq Y\cup\{e_1\}$, we get $l=4$ and $e_1\in D$. Then $L$ has only one member outside $Y$, and $|T|=k-3\ge1$. So we can take $T$ with $1\in T$ or with $2\in T$. In both cases a supporter of $e_1$ does not miss $T$.
+\item Let $L=Y$. We take $T=\{r,e_1,\dots,e_{w-1}\}$, so $D=Y$. The voters who miss $T$ and approve a member of $Y$ are the $(q-2)+2(q-1)$ voters with ballots $\{v\}$, $\{y\}$, $\{z\}$, the voters $j_1$ and $j_2$, and the voter $\{1,v\}$. These are $3q-1$ voters, too few to fund three candidates.
+\end{itemize}
+
+So $V\in\LL_q(E)$. For $V\in\GG_q(E)$ let $P\not\subseteq V$, and suppose that $P$ is $V$-good. A funded set lies in $Y\cup\{e_1\}$, so $P$ contains $y$, $z$ or $e_1$. Every supporter of $e_1$ approves some $h\le w$, which is in $V$ and not in $P$, so $e_1\notin P$. If $v\notin P$, then $j_1$ and $j_2$ are not usable, and $y$ and $z$ have $q-1$ usable supporters each. If $v,y\in P$, then the usable supporters of $v$ and $y$ are the $q-2$ voters $\{v\}$, the $q-1$ voters $\{y\}$, $j_1$ and $j_2$, fewer than $2q$; the same holds for $z$ in place of $y$. So $P$ is not funded by usable voters, a contradiction.
+
+By Step~4 $X$ is contained in a winner of $\LL_q$ and in a winner of $\GG_q$ at $E$, and by Step~3 no winner of $f$ at $E$ contains $X$. The rule $\LL_q$ has JR and satisfies clause \clall{} by Theorem~\ref{thm:B}(a). By Steps~1 to~3 it violates clause \clsome{}.
+\end{proof}
+
+The condition $n\ge3\lceil n/k\rceil+2k-3$ holds for all $n\ge2k+6$ if $k\ge8$.
+
+\subsection{Forced ties}
+
+\begin{proposition}\label{prop:forced}
+Let $k\ge3$ divide $n$ and let $m>k$. Let $f$ be a rule that satisfies the overlapping axiom and elects in every winner an approved candidate of every group of $n/k$ voters with identical non-empty ballots; JR implies the latter. Let $t_1,\dots,t_k,p$ be distinct candidates and let the voters be divided into blocks $B_1,\dots,B_k$ of size $n/k$. If for some $j$ the voters in $B_h$ have the ballot $\{t_h\}$ for $h\ne j$ and the voters in $B_j$ have the ballot $\{t_j,p\}$, then $f$ has exactly the two winners $\{t_1,\dots,t_k\}$ and $(\{t_1,\dots,t_k\}\setminus\{t_j\})\cup\{p\}$. In particular no resolute rule has JR and satisfies the overlapping axiom.
+\end{proposition}
+\begin{proof}
+Let $E_j$ be the profile for the index $j$. A winner at $E_j$ contains $t_h$ for all $h\ne j$ and one of $t_j$, $p$, so it is one of the two committees. We say that $p$ is alone at $E_j$ if only the second one wins, and that $t$ is alone if only the first one wins.
+
+Let $p$ be alone at $E_h$ and let $j\ne h$. At $E_h$ every winner contains $\{t_j,p\}$. Let the voters of $B_j$ add $\{t_j,p\}$ one after the other, and let $G$ be the result. By clause \clall{} every winner at $G$ contains $t_j$ and $p$. It also contains $t_l$ for $l\notin\{h,j\}$. These are $k$ candidates, so no winner at $G$ contains $t_h$. Suppose that some winner at $E_j$ contains $p$. It contains $\{t_h,p\}$. If the voters of $B_h$ add $\{t_h,p\}$ one after the other, we reach the same profile $G$, and by clause \clsome{} some winner at $G$ contains $t_h$, a contradiction. So $t$ is alone at $E_j$ for all $j\ne h$.
+
+Consider all pairs of a tuple $(t_1,\dots,t_k,p)$ of distinct candidates and an index $j$, for fixed blocks. Let $a$ be the number of pairs at which $p$ is alone and $a'$ the number of pairs at which $t$ is alone. We have shown $a'\ge(k-1)a$. Exchanging $t_j$ and $p$ in the tuple keeps the profile and exchanges the two kinds, so $a=a'$. As $k\ge3$, $a=a'=0$.
+\end{proof}
+
+\section{The disjoint axiom}\label{sec:disjoint}
+
+\subsection{Stronger proportionality axioms}
+
+Let $W$ be a committee and $\ell\in\{1,\dots,k\}$. A group of voters is \emph{$\ell$-cohesive} if it has at least $\ell n/k$ members and they approve $\ell$ common candidates.
+\begin{itemize}
+\item PJR \cite{SFE}: for every $\ell$ and every $\ell$-cohesive group, at least $\ell$ members of $W$ are approved by some voter of the group.
+\item EJR \cite{ABCEFW}: for every $\ell$ and every $\ell$-cohesive group, some voter of the group approves at least $\ell$ members of $W$.
+\item PJR+ \cite{BP23}: there are no $\ell$, no $c\in C\setminus W$ and no group of at least $\ell n/k$ supporters of $c$ such that fewer than $\ell$ members of $W$ are approved by some voter of the group.
+\item EJR+ \cite{BP23}: there are no $\ell$, no $c\in C\setminus W$ and no group of at least $\ell n/k$ supporters of $c$ each of whom approves fewer than $\ell$ members of $W$.
+\end{itemize}
+PJR+ implies PJR, EJR+ implies EJR, EJR+ implies PJR+, and each of the four implies JR. A rule has one of these properties if all its winners have it.
+
+\subsection{Taking all committees with a property}
+
+A first idea is to elect all committees with a given property. It fails at clause \clall{}.
+
+\begin{proposition}\label{prop:allrules}
+Let $k=4$, $m=6$ and $n=8$.
+\begin{enumerate}
+\item[\textup{(a)}] The rules that elect all committees with JR, all with PJR and all with EJR violate clause \clall{} of the disjoint axiom.
+\item[\textup{(b)}] \textup{(computed, and proved in Lean)} The rules that elect all committees with PJR+ and all with EJR+ violate clause \clall{} of the disjoint axiom.
+\end{enumerate}
+For all $k$, $m$ and $n$ the rule that elects all committees with EJR+ satisfies clause \clsome{} for all $X\subseteq C$, and it satisfies clause \clall{} for all $X$ with $|X|=1$.
+\end{proposition}
+\begin{proof}
+(a) Let the ballots of $E$ be $a$, $a$, $b$, $b$, $cd$, $ce$, $cf$, $c$, so $n/k=2$. Up to the names of the candidates, this profile and the addition below are the example with $k=4$, $m=6$ and $n=8$ of \cite{Repo}, which shows the statement for JR. Let $W$ have JR. Then $a,b\in W$, because each of them has two supporters who approve nothing else. If $c\notin W$, then the voter $c$ approves nothing in $W$, and at most two of $d,e,f$ are in $W$, so one of the voters $cd,ce,cf$ approves nothing in $W$ either. This contradicts JR. So $a,b,c\in W$. As PJR and EJR imply JR, the committees with PJR and with EJR contain $\{a,b,c\}$ as well, and such committees exist \cite{ABCEFW}.
+
+The first voter adds $X=\{b,c\}$. The ballots become $abc$, $a$, $b$, $b$, $cd$, $ce$, $cf$, $c$. The committee $W=\{b,d,e,f\}$ does not contain $c$. Only the voters $a$ and $c$ approve nothing in $W$, and they have no common candidate. No two candidates have more than one common supporter, so for $\ell\ge2$ there is no $\ell$-cohesive group. So $W$ has JR, PJR and EJR, and clause \clall{} fails for $X$.
+
+(b) For PJR+ the same profiles serve. For EJR+ take the ballots $ab$, $ab$, $ab$, $c$, $ac$, $cd$, $bf$, $cef$, where the voter $bf$ adds $\{a,c\}$. A direct computation of all committees with the property before and after the change gives the claim, which is also proved in Lean (Section~\ref{sec:comp}).
+
+For the last statement let $W$ have EJR+ at $E$ and $X\subseteq W$. At $E'$ a candidate outside $W$ has the same supporters as at $E$, and no voter approves fewer members of $W$ than before. So $W$ has EJR+ at $E'$, which gives clause \clsome{}. Let $X=\{x\}$ with $x\notin A_i$, and let $W$ have EJR+ at $E'$ with $x\notin W$. At $E$ all voters approve the same members of $W$ as at $E'$, and every candidate outside $W$ has the same supporters except $x$, who has one fewer. So $W$ has EJR+ at $E$. Hence if $x$ is in all such committees at $E$, it is in all of them at $E'$.
+\end{proof}
+
+\subsection{The purchase rule}
+
+Let $p>n/(k+1)$ be real. A \emph{plan} at $E$ is a pair $(T,\pi)$ of a set $T\subseteq C$ and payments $\pi_t(j)\ge0$ for $t\in T$ and voters $j$, with $\pi_t(j)>0$ only if $t\in A_j$, such that every $t\in T$ receives exactly $p$ and every voter pays at most $1$ in total. Since $|T|p\le n$, a plan has $|T|\le k$. The \emph{leftover} of a voter is $1$ minus the payments. The plan is \emph{terminal} at $E$ if for every $c\in C\setminus T$ the leftovers of the supporters of $c$ add up to less than $p$. The rule $\MM_p$ elects all committees that contain $T$ for some terminal plan $(T,\pi)$.
+
+\begin{lemma}\label{lem:flow}
+Let $U$ be a finite set of voters with capacities $\gamma(j)\ge0$, and let $S$ be a finite set of candidates with supporters in $U$. Let $\xi$ be payments from supporters to members of $S$ such that voter $j$ pays $\xi(j)\le\gamma(j)$ in total and every member of $S$ receives at most $p$. If some payments within the capacities give exactly $p$ to every member of $S$, then there are such payments $\eta$ in which every voter $j$ pays $\eta(j)\ge\xi(j)$ in total.
+\end{lemma}
+\begin{proof}
+Consider the network with arcs from a source to every $j\in U$ with capacity $\gamma(j)$, from $j$ to the candidates in $S$ that $j$ approves with unbounded capacity, and from every member of $S$ to a sink with capacity $p$. The payments $\xi$ form a flow, and the maximum flow has value $p|S|$. Augmentation along shortest augmenting paths leads from $\xi$ to a maximum flow in finitely many steps. An augmenting path does not return to the source, so no step lowers the flow on an arc that leaves the source.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+\emph{Outputs.} Start with the empty plan and buy candidates one after the other as long as the supporters of some candidate that is not yet bought can pay $p$ from their leftovers. At most $k$ candidates are bought, and the last plan is terminal. So $\MM_p(E)\ne\emptyset$. The definition names no voter and no candidate.
+
+\emph{PJR+.} Let $p=n/k$, let $(T,\pi)$ be a terminal plan with $T\subseteq W$, and let $U$ be a group of supporters of $c\notin W$ with $|U|\ge\ell p$. Suppose that at most $\ell-1$ members of $W$ are approved by voters in $U$. The voters in $U$ pay only for these, so they pay at most $(\ell-1)p$, and their leftovers add up to at least $p$. This contradicts that the plan is terminal, as $c\notin T$.
+
+\emph{Clause \clsome{}.} Let $W\in\MM_p(E)$ and $X\subseteq W$, where $X$ may meet $A_i$. Let $(T,\pi)$ be terminal at $E$ with $T\subseteq W$. It is a plan at $E'$. We continue it at $E'$ by buying candidates as long as possible. Leftovers only decrease, and only members of $X$ have a supporter at $E'$ whom they did not have at $E$. So every candidate bought is in $X\subseteq W$. The process ends with a terminal plan at $E'$ whose set is contained in $W$. So $W\in\MM_p(E')$.
+
+\emph{Clause \clall{}.} Let $X\ne\emptyset$, $X\cap A_i=\emptyset$, and let $X$ be contained in every member of $\MM_p(E)$. Suppose that some $W'\in\MM_p(E')$ does not contain $X$. We call a plan $(T,\pi)$ at $E'$ \emph{$E$-terminal} if for every $c\notin T$ the leftovers of the supporters that $c$ has at $E$ add up to less than $p$. Let $\mathcal Q$ be the set of $E$-terminal plans at $E'$ with $X\not\subseteq T$. A plan that is terminal at $E'$ with $T\subseteq W'$ is in $\mathcal Q$. Choose $(T,\pi)\in\mathcal Q$ with $|T|$ as large as possible.
+
+Let $S$ be the set of the members of $X\cap T$ for which $i$ pays something. Let $T_0=T\setminus S$, and let $\pi^0$ be the restriction of $\pi$ to $T_0$. In $\pi^0$ voter $i$ pays for no member of $X$, so $(T_0,\pi^0)$ is a plan at $E$. We continue it at $E$ by buying candidates as long as possible, and reach a terminal plan at $E$ with a set $T_2\supseteq T_0$. If $X\not\subseteq T_2$, then some committee contains $T_2$ and misses a member of $X$, since $|T_2|\le k<m$. This committee is in $\MM_p(E)$, against the assumption on $X$. So $S\subseteq T_2$. Hence every $s\in S$ can receive exactly $p$ from the supporters it has at $E$ within the leftovers of $\pi^0$, and $i$ is not among these, as $X\cap A_i=\emptyset$.
+
+Let $U$ be the set of voters other than $i$, let $\gamma(j)$ be the leftover of $j\in U$ under $\pi^0$, and let $\xi$ be the payments of $U$ for $S$ under $\pi$. Let $\eta$ be the payments of $U$ for $S$ from Lemma~\ref{lem:flow}. For $\tau\in[0,1]$ let $\pi^\tau$ be the plan with set $T$ in which $T_0$ is paid as in $\pi^0$, the voters in $U$ pay $(1-\tau)\xi+\tau\eta$ for $S$, and voter $i$ pays $(1-\tau)$ times the old payments for $S$. Every member of $S$ receives $p$ and the budgets are kept, so $\pi^\tau$ is a plan at $E'$, and $\pi^0$ extended in this way for $\tau=0$ is $\pi$. The leftover of a voter $j\ne i$ does not increase with $\tau$. For $c\notin T$ let $\sigma_\tau(c)$ be the sum of the leftovers, under $\pi^\tau$, of the supporters of $c$ at $E$. It is an affine function of $\tau$, and $\sigma_0(c)<p$.
+
+\emph{Case 1: $\sigma_\tau(c)<p$ for all $c\notin T$ and all $\tau\in[0,1]$.} In $\pi^1$ voter $i$ pays for no member of $X$. So $(T,\pi^1)$ is a plan at $E$, and it is terminal at $E$. As $X\not\subseteq T$ and $|T|\le k<m$, some member of $\MM_p(E)$ does not contain $X$, a contradiction.
+
+\emph{Case 2: otherwise.} Let $\tau$ be the least number with $\sigma_\tau(c)\ge p$ for some $c\notin T$. By continuity $\sigma_\tau(c)=p$. As $\sigma_\tau(c)>\sigma_0(c)$ and only the leftover of $i$ can have increased, $c\in A_i$, so $c\notin X$. Let the supporters that $c$ has at $E$ buy $c$ with all their leftovers under $\pi^\tau$. This is a plan at $E'$ with the set $T\cup\{c\}$, which does not contain $X$. The leftover of $i$ is $0$, and the leftover of every other voter is at most the one under $\pi$. So the plan is $E$-terminal and in $\mathcal Q$, against the choice of $(T,\pi)$.
+\end{proof}
+
+\begin{remark}
+(a) The first phase of the Method of Equal Shares \cite{PS20} with the price $n/k$ is a way of buying candidates that ends when no other candidate can be paid. So every committee that contains the set elected in this phase is a winner of $\MM_{n/k}$.
+
+(b) The rule $\MM_{n/k}$ does not have EJR: for $k=n=2$ and the ballots $abc$, $abd$ voter~$1$ can buy $c$ and voter~$2$ can buy $d$, so $\{c,d\}$ wins. Both voters approve $a$ and $b$, and each approves one member of $\{c,d\}$.
+
+(c) The rule $\MM_{n/k}$ violates clause \clall{} of the overlapping axiom. Let $k=2$, $C=\{a,b,c\}$, and let the ballots be $a$, $a$, $b$, $b$, so $p=2$. The only winner is $\{a,b\}$. If the first voter adds $\{a,b\}$, then the first voter and the two voters $b$ can pay $b$ in such a way that the first voter and the voter $a$ have less than $2$ left. Then $\{b\}$ is the set of a terminal plan, and $\{b,c\}$ wins.
+\end{remark}
+
+\subsection{Scoring rules}
+
+For weights $w_1,\dots,w_k\ge0$ the \emph{Thiele rule} is the ABC scoring rule with $s(a,u)=h(u)=w_1+\dots+w_u$. Proportional approval voting (PAV) has $w_j=1/j$. Let $u_j(W)=|A_j\cap W|$.
+
+\begin{lemma}\label{lem:thiele}
+Let $w_1\ge\dots\ge w_k\ge0$.
+\begin{enumerate}
+\item[\textup{(a)}] Suppose that $h(t+g)-h(t)\ge h(t'+g')-h(t')$ for all $t,t'\ge0$ and $0\le g'<g$ with $t+g\le k$ and $t'+g'\le k$. Then the Thiele rule satisfies the disjoint axiom. So does the resolute version that elects, for a fixed strict order of the committees, the first committee among those with the largest score.
+\item[\textup{(b)}] Suppose that $\ell\min_{0\le u<\ell}(k-u)w_{u+1}>(k-\ell)\max_{1\le u\le k}u\,w_u$ for $\ell=1,\dots,k$. Then the Thiele rule has EJR+.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $\Sigma_E(W)$ be the score of $W$ at $E$. Let $X\subseteq W$, $X\not\subseteq W'$, $g=|X|$ and $g'=|X\cap W'|<g$. Since $X\cap A_i=\emptyset$, the change adds $h(t+g)-h(t)$ to the score of $W$ and $h(t'+g')-h(t')$ to that of $W'$, with $t=u_i(W)$ and $t'=u_i(W')$ at $E$. So
+\[
+\Sigma_{E'}(W')-\Sigma_{E'}(W)\le\Sigma_E(W')-\Sigma_E(W).
+\]
+If $W$ wins at $E$, the right side is at most $0$. So if $W'$ wins at $E'$, then $W$ wins at $E'$ as well, which gives clause \clsome{}. If all winners at $E$ contain $X$, then the right side is negative for a winner $W$, so $W'$ does not win at $E'$. This is clause \clall{}. For the resolute version let $W$ be elected at $E$ and suppose that $W'$ is elected at $E'$. Then the left side is at least $0$, so both sides are $0$, and $W$ and $W'$ are tied for the largest score at $E$ and at $E'$. The order gives the same preference in both profiles, a contradiction.
+
+(b) Let $W$ win, $c\notin W$, and let $U$ be the set of the supporters $j$ of $c$ with $u_j(W)<\ell$. Suppose that $|U|\ge\ell n/k$. We add up the changes of the score over the $k$ exchanges of a member of $W$ for $c$. A supporter of $c$ with $u$ approved members of $W$ contributes $(k-u)w_{u+1}\ge0$ (and $0$ if $u=k$), and any other voter contributes at least $-u\,w_u$. So the sum is at least
+\[
+|U|\min_{0\le u<\ell}(k-u)w_{u+1}-(n-|U|)\max_{1\le u\le k}u\,w_u>0,
+\]
+and some exchange raises the score, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:scoreyes}
+\begin{enumerate}
+\item[\textup{(a)}] The Thiele rules with weights $(1)$ for $k=1$, $(2,1)$ for $k=2$ and $(5,3,2)$ for $k=3$ have EJR+ and satisfy the disjoint axiom for all $m>k$ and all $n$.
+\item[\textup{(b)}] For $m=k+1$, all $k$ and all $n$, PAV has EJR+ and satisfies the disjoint axiom.
+\end{enumerate}
+In both cases the resolute version by a fixed order of the committees satisfies the disjoint axiom, too.
+\end{proposition}
+\begin{proof}
+(a) We check the conditions of Lemma~\ref{lem:thiele}. Let $k=3$, so $h(0),\dots,h(3)$ are $0,5,8,10$. For $g=1$ the right side in (a) is $0$. For $g=2$ the left side is $8$ or $5$, and the right side is at most $w_1=5$. For $g=3$ the left side is $10$ and the right side is at most $h(2)=8$. The numbers $(3-u)w_{u+1}$ for $u=0,1,2$ are $15,6,2$, and $\max u\,w_u=6$. So (b) reads $15>12$, $2\cdot6>6$ and $3\cdot2>0$. Let $k=2$, so $h$ takes the values $0,2,3$. For $g=2$ condition (a) reads $3\ge2$. The numbers $(2-u)w_{u+1}$ are $4,1$, and $\max u\,w_u=2$, so (b) reads $4>2$ and $2>0$. For $k=1$ the conditions read $1\ge0$ and $1>0$.
+
+(b) Let $m=k+1$ and $a_j=|A_j|$. The PAV score of $C\setminus\{e\}$ is a constant minus the cost $\sum1/a_j$ over the supporters $j$ of $e$. (A voter with $a_j=k+1$ has the same score for all committees, and we count the loss $1/(k+1)$ for every $e$.) So $C\setminus\{e\}$ wins if and only if $e$ has the least cost. The costs of all candidates add up to at most $n$, so the least cost is at most $n/(k+1)<n/k$. If $C\setminus\{e\}$ violated EJR+, then at least $\ell n/k$ supporters $j$ of $e$ would have $a_j-1<\ell$, and the cost of $e$ would be at least $(\ell n/k)/\ell=n/k$. This gives EJR+.
+
+If $i$ adds $X$ with $X\cap A_i=\emptyset$, then the cost of every member of $X$ increases, and no other cost increases. If $C\setminus\{e\}$ wins at $E$ and contains $X$, then $e\notin X$, and at $E'$ the cost of $e$ is less than that of every member of $X$. So all winners at $E'$ contain $X$. This gives both clauses, for PAV and for every resolute version.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}]
+If $k\le3$ or $m=k+1$, the rules of Proposition~\ref{prop:scoreyes} have EJR and satisfy the disjoint axiom.
+
+Let $k\ge4$ and $m\ge k+2$, and let a score $s$ be given whose rule has JR for all $n$. Put $d_a(u)=s(a,u)-s(a,u-1)\ge0$. Fix a committee $W_0$ and two further candidates $c$ and $e$; candidates outside $W_0\cup\{c,e\}$ have no supporters. Since $s$ does not decrease in $u$, replacing a member without supporters by another candidate never lowers a score. So we need to consider only committees contained in $W_0\cup\{c,e\}$. In each of the profiles (1) to (5) below the voters with ballot $\{c\}$, or with ballot $\{c,e\}$ in (2), are at least $n/k$ in number. By JR a committee that contains none of their candidates does not win.
+
+(1) \emph{$n=1$ with the ballot $\{c\}$.} As $W_0$ does not win, $d_1(1)>0$. We scale the score so that $d_1(1)=1$.
+
+(2) \emph{$k$ ballots $\{c,e\}$, and $k-1$ ballots $\{t\}$ for each $t\in W_0$.} Here $n=k^2$. As $W_0$ does not win, a committee with one or with both of $c,e$ has a larger score, so $k\,d_2(1)>k-1$ or $k(d_2(1)+d_2(2))>2(k-1)$.
+
+(3) \emph{$k(k-1)/2$ ballots $\{c\}$, and $k-1$ ballots $\{t,t'\}$ for each pair in $W_0$.} Here $n=k^2(k-1)/2$. A winner contains $c$, and on the pairs it loses at least $(k-1)^2d_2(2)$ against $W_0$. So $k(k-1)/2>(k-1)^2d_2(2)$, that is, $d_2(2)<k/(2(k-1))$.
+
+If $d_2(2)\ge d_2(1)$, then (2) gives $d_2(2)>(k-1)/k$ in both cases. With (3) we get $2(k-1)^2<k^2$, which is false for $k\ge4$. So $d_2(2)<d_2(1)$.
+
+(4) \emph{One ballot $\{c\}$ and $k-1$ ballots $W_0$.} Here $n=k$, and in the same way $1>(k-1)d_k(k)$.
+
+(5) \emph{$k+1$ ballots $\{c\}$, and $k-1$ ballots for each of the $k+1$ sets with $k$ elements in $W_0\cup\{e\}$.} Here $n=k(k+1)$. Let $K=W_0\cup\{e\}$. A committee $K\setminus\{z\}$ gets $(k-1)(s(k,k)+k\,s(k,k-1))$ points from the voters with ballots of size $k$. A committee with $c$ gets at most what $(K\setminus\{z,z'\})\cup\{c\}$ gets, which is $(k-1)(2s(k,k-1)+(k-1)s(k,k-2))$ from these voters. As no committee without $c$ wins,
+\[
+k+1>(k-1)\bigl(d_k(k)+(k-1)d_k(k-1)\bigr).
+\]
+
+From (5) and (4) we get
+\[
+d_k(k-1)+d_k(k)<\frac{k+1}{(k-1)^2}+\frac{k-2}{k-1}\,d_k(k)<\frac{k+1}{(k-1)^2}+\frac{k-2}{(k-1)^2}=\frac{2k-1}{(k-1)^2}\le\frac79 .
+\]
+Hence $\theta=1-d_k(k-1)-d_k(k)>0$.
+
+(6) Let $S$ be a set of $k-2$ candidates and let $a,b,g,h$ be four others. Take $N$ ballots of each of the kinds $ag$, $ah$, $bg$, $bh$, further $N'$ ballots $\{s\}$ for each $s\in S$, a voter $i$ with ballot $\{b\}$ and a voter $j$ with ballot $\{g\}$. Let $W=S\cup\{a,b\}$ and $W'=S\cup\{g,h\}$. We compare the points from the first $4N$ voters for the committees that contain $S$. The committees $W$ and $W'$ get $4N\,d_2(1)$ more than a committee without a member in $\{a,b,g,h\}$; a committee with one of $a,b$ and one of $g,h$ gets $N(3d_2(1)+d_2(2))$ more, which is less; and a committee with one member in $\{a,b,g,h\}$ gets $2N\,d_2(1)$ more, which is less, as $d_2(1)>d_2(2)\ge0$. A committee that does not contain $S$ loses at least $N'$ points from the voters $\{s\}$ and gains at most $4N(d_2(1)+d_2(2))$ from the first $4N$ voters. The voters $i$ and $j$ change scores by bounded amounts. So if $N$ is large and $N'$ is large in comparison with $N$, only $W$ and $W'$ can win, also after a change of the ballot of $i$ or $j$. At this profile $E$ each of them gets $1$ more than $2s(1,0)$ from $i$ and $j$, so both win.
+
+Let $i$ add $X=S\cup\{a\}$. Then $X\subseteq W$, $X\cap A_i=\emptyset$ and $|X|=k-1$. The new ballot of $i$ is $W$. It gives $s(k,k)-s(k,k-2)=d_k(k)+d_k(k-1)$ more points to $W$ than to $W'$, and $j$ gives one point more to $W'$. So $W'$ leads by $\theta>0$ and is the only winner. It does not contain $a$, and clause \clsome{} fails. A resolute version that elects $W$ at $E$ violates the disjoint axiom in the same way. If it elects $W'$ at $E$, we exchange the roles of $a,b$ and $h,g$ and of $i$ and $j$: voter $j$ adds $S\cup\{h\}$, and $W$ becomes the only winner.
+
+For clause \clall{} take $r$ copies of $i$ and $r$ copies of $j$ with $r\theta>1$, one more voter with ballot $\{a\}$, and then $N$ and $N'$ large. At the start $W$ leads $W'$ by one point and is the only winner. The copies of $i$ add $X$ one after the other. At the end $W'$ leads by $r\theta-1>0$ and is the only winner, so $X$ is not contained in all winners. At the first step after which this is the case clause \clall{} fails.
+\end{proof}
+
+\section{Computations and formalization}\label{sec:comp}
+
+\paragraph{Verification.} All results are proved by hand except for the following statements, which are finite checks in exact integer arithmetic.
+\begin{itemize}
+\item Lemma~\ref{lem:P55}. For each of the $91$ committees $V\supseteq X$ all free subsets of $V$ at $E'$ are determined, and it is tested whether one of them is a maximal free set. For each of the $46$ committees in $\FF^{*}(E')$ all types of ballots are tried for $j$, and one that is disjoint from $V$ and makes $V$ leave $\FF^{*}$ is found. Whether a set is funded is decided in one program by Hall's condition on the types of ballots, and in another one by maximum matchings on single voters. The two programs share no code and agree. For the profile of Table~\ref{tab:P35} the same check was done, with all voters as candidates for $j$.
+\item The table with $154$ entries in Theorem~\ref{thm:Pfails}. The monotonicity, the bound $|\kappa(S)|\ge|S|-3$ and property \eqref{eq:T} for the $63$ sets $P$ are tested over all subsets of $H$. A second program confirmed them from the definitions, and it confirmed on the actual ballots for $k=10$ and $n=6800$ that for each of the $120$ committees that contain $X$ a legal label leads to a profile $G$ with $I(G)\not\subseteq V$.
+\item Proposition~\ref{prop:allrules}(b). For the two pairs of profiles all $15$ committees are tested for the property before and after the change. This part is also proved in Lean.
+\end{itemize}
+Three proofs by hand contain tables or case distinctions that were also confirmed by computation. The sixteen blocked sets of Proposition~\ref{prop:P35} and the values in Table~\ref{tab:alpha} agree with matchings computed from the ballots. For the kill table of Section~\ref{sec:k27} the two claims on $I(E_2)$ were tested over all $2^{27}$ sets of small candidates. The profiles of Table~\ref{tab:three} were tested directly at eleven sizes $(k,q,n)$.
+
+\paragraph{Formalization.} The following statements are proved in Lean~4.36.0 with the library Mathlib (commit \path{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}). The theorems are stated there for arbitrary finite sets of voters and candidates, and Proposition~\ref{prop:allrules} for its sizes. The rule $\GG_q$ is called \texttt{ruleV} there, and $\LL_q$ is called \texttt{ruleJ}.
+\begin{itemize}\sloppy
+\item Theorem~\ref{thm:A}(a): \texttt{ruleV\_\allowbreak nonempty}, \texttt{ruleV\_\allowbreak anonymous}, \texttt{ruleV\_\allowbreak neutral}, \texttt{ruleV\_\allowbreak JR} and \texttt{ruleV\_\allowbreak clauseSome}. Theorem~\ref{thm:A}(b) with its stronger statement: \texttt{ruleV\_\allowbreak clauseAll} and \texttt{ruleV\_\allowbreak shrinks}. The last statement of Theorem~\ref{thm:A}: \texttt{exists\_\allowbreak rule\_\allowbreak n\_\allowbreak le\_\allowbreak 2k\_\allowbreak add\_\allowbreak 4} and \texttt{exists\_\allowbreak rule\_\allowbreak 6\_\allowbreak 19}.
+\item Lemma~\ref{lem:lockunion}: \texttt{lock\_\allowbreak union} and \texttt{largest\_\allowbreak lock}. Theorem~\ref{thm:B}(a): \texttt{ruleJ\_\allowbreak nonempty}, \texttt{ruleJ\_\allowbreak anonymous}, \texttt{ruleJ\_\allowbreak neutral}, \texttt{ruleJ\_\allowbreak JR}, \texttt{ruleJ\_\allowbreak clauseAll} and \texttt{ruleJ\_\allowbreak inter}. Theorem~\ref{thm:B}(b): \texttt{ruleJ\_\allowbreak one\_\allowbreak loser}, \texttt{ruleJ\_\allowbreak two\_\allowbreak losers} and \texttt{exists\_\allowbreak rule\_\allowbreak two\_\allowbreak losers}.
+\item Theorem~\ref{thm:D}(c) for the lock rule, that is, without the statement that $X$ is contained in a winner of $\GG_q$: \texttt{no\_\allowbreak rule\_\allowbreak elects\_\allowbreak X\_\allowbreak ceil}.
+\item Proposition~\ref{prop:allrules}(a) and~(b): \texttt{all\_\allowbreak JR\_\allowbreak fails}, \texttt{all\_\allowbreak PJR\_\allowbreak fails}, \texttt{all\_\allowbreak EJR\_\allowbreak fails}, \texttt{all\_\allowbreak PJRplus\_\allowbreak fails} and \texttt{all\_\allowbreak EJRplus\_\allowbreak fails}.
+\end{itemize}
+None of these theorems has a hypothesis that stands for an unproved step. The proofs use no axioms beyond the three standard ones of Lean: propositional extensionality, the axiom of choice, and the soundness of quotients. The finite checks for Proposition~\ref{prop:allrules} are evaluated by the kernel of Lean. It is also proved that JR for groups of $\lceil n/k\rceil$ is JR (\texttt{jr\_\allowbreak iff\_\allowbreak usual}). Theorem~\ref{thm:A}(c), Theorem~\ref{thm:C}, Theorem~\ref{thm:D}(a) and~(b), the part of Theorem~\ref{thm:D}(c) on $\GG_q$, Theorems~\ref{thm:E} and~\ref{thm:F} and the last statement of Proposition~\ref{prop:allrules} are not formalized.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Is there a rule with JR and the overlapping axiom for all $k$, $m$ and $n$? The first open sizes are $k=6$, $m\ge9$ and $n=17$.
+\end{question}
+
+By Theorem~\ref{thm:D}(b) a rule that settles all sizes is not between $\FF$ and $\FF^{+}$, and by Theorem~\ref{thm:D}(c) it is not enough to look for winners among all committees with JR: at some profiles even a winner of $\LL_q$ contains a set that cannot be elected. The set $X$ in Theorem~\ref{thm:D}(c) is excluded by one use of JR, two uses of clause \clall{} and one use of clause \clsome{}. One way to an impossibility theorem would be a profile at which every committee with JR is excluded by such a chain.
+
+\begin{question}
+Does the rule $\PP$ satisfy the overlapping axiom for $6\le k\le9$?
+\end{question}
+
+Condition \eqref{eq:star} fails there, but it is only sufficient.
+
+\begin{question}
+Is there a rule with EJR and the disjoint axiom for $k\ge4$ and $m\ge k+2$?
+\end{question}
+
+By Theorem~\ref{thm:F} such a rule is not an ABC scoring rule whose score is independent of $n$, and by Proposition~\ref{prop:allrules} it is not enough to elect all committees with EJR.
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/cu76}, contains the profiles of Lemma~\ref{lem:P55} and of Propositions~\ref{prop:P35} and~\ref{prop:allrules}, the list of the voters that exclude the $46$ committees of Lemma~\ref{lem:P55}, and the table of Theorem~\ref{thm:Pfails}. It contains the programs for the computed statements, which are Theorem~\ref{thm:D}(a) with Lemma~\ref{lem:P55}, Theorem~\ref{thm:Pfails} and Proposition~\ref{prop:allrules}(b), and the programs that confirm Proposition~\ref{prop:P35} with its tables. For each of these statements it contains a second program, which shares no code with the first apart from reading the data, and controls that must fail. It also contains programs with controls for the tests of Theorem~\ref{thm:D}(b) and~(c) reported in Section~\ref{sec:comp}, and a comparison of the data with the printed tables. Finally, it contains the Lean~4 formalization described in Section~\ref{sec:comp}.
+
+{\small\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{AT26} Y.~Ai and B.~Tao, Multi-winner elections: justified representation, strategyproofness, and risk-avoiding truthfulness, preprint, arXiv:2608.15370v2, 2026.
+
+\bibitem{ABCEFW} H.~Aziz, M.~Brill, V.~Conitzer, E.~Elkind, R.~Freeman and T.~Walsh, Justified representation in approval-based committee voting, \emph{Social Choice and Welfare} 48(2) (2017), 461--485, doi:10.1007/s00355-016-1019-3.
+
+\bibitem{BP23} M.~Brill and J.~Peters, Robust and verifiable proportionality axioms for multiwinner voting, in: \emph{Proceedings of the ACM Conference on Economics and Computation (EC 2023)}, p.~301, doi:10.1145/3580507.3597785; full version arXiv:2302.01989v1.
+
+\bibitem{BP24} M.~Brill and J.~Peters, Completing priceable committees: utilitarian and representation guarantees for proportional multiwinner voting, in: \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 38(9) (2024), 9528--9536, doi:10.1609/aaai.v38i9.28808.
+
+\bibitem{DP26} C.~Dong and J.~Peters, An axiomatic analysis of proportionality notions in approval-based multiwinner voting, preprint, arXiv:2605.04612v1, 2026.
+
+\bibitem{KSS} G.~Kehne, U.~Schmidt-Kraepelin and K.~Sornat, Robust committee voting, or the other side of representation, in: \emph{Proceedings of the ACM Conference on Economics and Computation (EC 2025)}, 1131--1151, doi:10.1145/3736252.3742676.
+
+\bibitem{LS18} M.~Lackner and P.~Skowron, Approval-based multi-winner rules and strategic voting, in: \emph{Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI 2018)}, 340--346, doi:10.24963/ijcai.2018/47.
+
+\bibitem{LS23} M.~Lackner and P.~Skowron, \emph{Multi-Winner Voting with Approval Preferences}, SpringerBriefs in Intelligent Systems, Springer, 2023, doi:10.1007/978-3-031-09016-5; numbering as in arXiv:2007.01795v5.
+
+\bibitem{MSW} K.~Munagala, Y.~Shen and K.~Wang, Auditing for core stability in participatory budgeting, in: \emph{Web and Internet Economics (WINE 2022)}, Lecture Notes in Computer Science 13778, Springer, 2022, 292--310, doi:10.1007/978-3-031-22832-2\_17; numbering as in arXiv:2209.14468v2.
+
+\bibitem{OP26} Y.~Oh and D.~Peters, Candidate resignation monotonicity in approval-based committee elections, preprint, arXiv:2608.06156v1, 2026.
+
+\bibitem{PS26} G.~Papasotiropoulos and \v{S}.~Schierreich, Consistent and proportional approval-based multiwinner rules, preprint, arXiv:2612.37812v1, 2026.
+
+\bibitem{P18} D.~Peters, Proportionality and strategyproofness in multiwinner elections, in: \emph{Proceedings of the International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2018)}, 1549--1557, doi:10.65109/iqad7618; statement as in the revised version arXiv:2104.08594v2.
+
+\bibitem{PS20} D.~Peters and P.~Skowron, Proportionality and the limits of welfarism, in: \emph{Proceedings of the ACM Conference on Economics and Computation (EC 2020)}, 793--794, doi:10.1145/3391403.3399465; full version arXiv:1911.11747v3.
+
+\bibitem{Repo} aarushbathula, \emph{approval-q13}, software repository with written proofs, \url{https://github.com/aarushbathula/approval-q13}, commit 351f4ac, 2026.
+
+\bibitem{SFE} L.~S\'anchez-Fern\'andez, E.~Elkind, M.~Lackner, N.~Fern\'andez, J.~A.~Fisteus, P.~Basanta Val and P.~Skowron, Proportional justified representation, in: \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 31(1) (2017), doi:10.1609/aaai.v31i1.10611.
+
+\bibitem{SFF} L.~S\'anchez-Fern\'andez and J.~A.~Fisteus, Monotonicity axioms in approval-based multi-winner voting rules, in: \emph{Proceedings of the International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2019)}, 485--493, doi:10.65109/cldn7976; numbering as in arXiv:1710.04246v3.
+\end{thebibliography}}
+
+\end{document}

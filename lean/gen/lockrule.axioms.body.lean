@@ -1,0 +1,13 @@
+#print axioms jr_iff_usual
+#print axioms funded_iff_groups
+#print axioms lock_union
+#print axioms largest_lock
+#print axioms ruleJ_nonempty
+#print axioms ruleJ_JR
+#print axioms ruleJ_clauseAll
+#print axioms ruleJ_inter
+#print axioms ruleJ_anonymous
+#print axioms ruleJ_neutral
+#print axioms ruleJ_one_loser
+#print axioms ruleJ_two_losers
+#print axioms exists_rule_two_losers

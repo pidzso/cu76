@@ -1,0 +1,13 @@
+#print axioms jr_before
+#print axioms ejr_before
+#print axioms ejr_after
+#print axioms pjrplus_before
+#print axioms pjrplus_after
+#print axioms all_JR_fails
+#print axioms all_PJR_fails
+#print axioms all_EJR_fails
+#print axioms all_PJRplus_fails
+#print axioms ejrplus_before
+#print axioms ejrplus_exists
+#print axioms ejrplus_after
+#print axioms all_EJRplus_fails

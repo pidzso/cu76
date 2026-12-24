@@ -1,0 +1,12 @@
+#print axioms jr_iff_usual
+#print axioms funded_iff_groups
+#print axioms ruleV_nonempty
+#print axioms ruleV_JR
+#print axioms ruleV_clauseSome
+#print axioms ruleV_anonymous
+#print axioms ruleV_neutral
+#print axioms ruleV_shrinks
+#print axioms ruleV_clauseAll
+#print axioms exists_rule_of_range
+#print axioms exists_rule_n_le_2k_add_4
+#print axioms exists_rule_6_19
