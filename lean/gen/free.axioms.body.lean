@@ -1,0 +1,13 @@
+#print axioms jr_iff_usual
+#print axioms funded_iff_groups
+#print axioms free_union
+#print axioms free_jr
+#print axioms ruleF_nonempty
+#print axioms free_union_of_forall
+#print axioms ruleF_subset_ruleFstar
+#print axioms ruleFstar_subset_ruleFplus
+#print axioms forall_ruleF_addTo
+#print axioms between_clauseAll
+#print axioms between_F_Fplus
+#print axioms between_F_Fplus_ceil
+#print axioms ruleF_isRule_JR_clauseAll

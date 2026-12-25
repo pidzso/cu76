@@ -4,3 +4,6 @@
 #print axioms no_rule_elects_X
 #print axioms ruleJ_not_clauseSome
 #print axioms no_rule_elects_X_ceil
+#print axioms setW_mem_ruleV
+#print axioms no_rule_elects_X_both
+#print axioms no_rule_elects_X_both_ceil

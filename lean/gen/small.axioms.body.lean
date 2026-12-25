@@ -11,3 +11,10 @@
 #print axioms ejrplus_exists
 #print axioms ejrplus_after
 #print axioms all_EJRplus_fails
+#print axioms all_EJRplus_clauseSome
+#print axioms all_EJRplus_clauseAll_singleton
+#print axioms all_JR_violates
+#print axioms all_PJR_violates
+#print axioms all_EJR_violates
+#print axioms all_PJRplus_violates
+#print axioms all_EJRplus_violates
